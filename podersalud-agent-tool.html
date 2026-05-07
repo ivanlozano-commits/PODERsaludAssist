@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PODERsalud — Herramienta de Agente</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#00a651;--green-dark:#007a3d;--green-light:#e6f7ee;--green-mid:#c3ecd4;
+  --teal:#00b8a0;--teal-light:#e0f7f5;
+  --orange:#f5821f;--orange-light:#fff3e8;
+  --red:#e53935;--red-light:#fdecea;
+  --blue:#1565c0;--blue-light:#e8f0fc;
+  --yellow:#f9a825;--yellow-light:#fffde7;
+  --ink:#1a1a2e;--ink-mid:#3d3d5c;--ink-light:#6b6b8a;
+  --surface:#f3f7f3;--card:#ffffff;--border:#d8e8d8;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(0,120,60,0.09);--shadow-lg:0 8px 32px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh;font-size:15px}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#005c2e 0%,var(--green) 65%,var(--teal) 100%);
+  color:white;padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+  height:60px;position:sticky;top:0;z-index:200;box-shadow:0 2px 14px rgba(0,60,20,0.22);
+}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:-0.3px;display:flex;align-items:center;gap:8px}
+.logo .divider{opacity:0.4;font-weight:300}
+.logo .sub{opacity:0.7;font-weight:500;font-size:0.8rem}
+.lang-toggle{display:flex;background:rgba(255,255,255,0.15);border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,0.2)}
+.lang-toggle button{background:none;border:none;color:rgba(255,255,255,0.65);font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.78rem;padding:6px 15px;cursor:pointer;transition:all .2s;letter-spacing:.4px}
+.lang-toggle button.active{background:rgba(255,255,255,0.25);color:white;border-radius:22px}
+
+/* NAV */
+.nav-tabs{display:flex;background:white;border-bottom:2px solid var(--border);padding:0 20px;gap:2px;overflow-x:auto;position:sticky;top:60px;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.nav-tab{background:none;border:none;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;color:var(--ink-light);padding:13px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:6px}
+.nav-tab:hover{color:var(--green)}
+.nav-tab.active{color:var(--green-dark);border-bottom-color:var(--green)}
+.nav-tab .ti{font-size:1rem}
+
+/* MAIN */
+.main{max-width:1080px;margin:0 auto;padding:26px 18px 70px}
+.section{display:none}.section.active{display:block}
+.page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--ink);margin-bottom:4px}
+.page-sub{color:var(--ink-light);font-size:0.87rem;margin-bottom:24px}
+
+/* ── PLANS ── */
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-bottom:32px}
+.plan-card{background:var(--card);border-radius:var(--radius);border:2px solid var(--border);overflow:hidden;box-shadow:var(--shadow);transition:all .22s}
+.plan-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--green)}
+.ph{padding:18px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between}
+.ph.g{background:linear-gradient(135deg,#005c2e,#00a651)}
+.ph.t{background:linear-gradient(135deg,#005c50,#00b8a0)}
+.ph.o{background:linear-gradient(135deg,#b34d00,#f5821f)}
+.pname{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white}
+.psub{color:rgba(255,255,255,.72);font-size:0.78rem;margin-top:2px}
+.pprice{font-family:'Syne',sans-serif;font-weight:800;font-size:1.45rem;color:white;text-align:right}
+.pprice small{font-size:0.7rem;font-weight:400;display:block;opacity:.8}
+.pb{padding:16px 20px 20px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;font-weight:600;border-radius:20px;padding:4px 10px}
+.pill.g{background:var(--green-light);color:var(--green-dark)}
+.pill.t{background:var(--teal-light);color:#005c50}
+.pill.o{background:var(--orange-light);color:#7a3500}
+.pitch{background:var(--surface);border-radius:var(--radius-sm);padding:11px 13px;font-size:0.82rem;color:var(--ink-mid);border-left:3px solid var(--green);line-height:1.5}
+.pitch.tb{border-color:var(--teal)}.pitch.ob{border-color:var(--orange)}
+.plan-tag{display:inline-block;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:5px;margin-bottom:8px}
+.plan-tag.main-plan{background:#e8f5e9;color:#2e7d32}
+.plan-tag.alt-plan{background:#e0f2f1;color:#00695c}
+.plan-tag.pet-plan{background:#fff3e8;color:#bf360c}
+
+/* ── BENEFITS ── */
+.ben-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.bf{background:white;border:1.5px solid var(--border);border-radius:20px;padding:6px 15px;font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:600;color:var(--ink-light);cursor:pointer;transition:all .2s}
+.bf:hover,.bf.active{background:var(--green);color:white;border-color:var(--green)}
+.ben-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:15px}
+.ben-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);padding:18px;box-shadow:var(--shadow);transition:all .2s}
+.ben-card:hover{border-color:var(--green);box-shadow:var(--shadow-lg)}
+.ben-card[data-plan="dental"]:hover{border-color:var(--teal)}
+.ben-card[data-plan="pet"]:hover{border-color:var(--orange)}
+.bt{font-family:'Syne',sans-serif;font-weight:700;font-size:0.97rem;color:var(--green-dark);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bt.teal-text{color:#005c50}.bt.orange-text{color:#7a3500}
+.bi{font-size:1.3rem}
+.stats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.sb{background:var(--green-light);color:var(--green-dark);font-weight:700;font-size:0.74rem;border-radius:6px;padding:3px 9px}
+.sb.t{background:var(--teal-light);color:#005c50}
+.sb.o{background:var(--orange-light);color:#7a3500}
+.script-pitch{background:var(--surface);border-radius:var(--radius-sm);padding:11px 13px;font-size:0.81rem;line-height:1.55;color:var(--ink-mid)}
+.script-pitch strong{color:var(--green-dark)}
+.ex-tag{display:inline-block;background:var(--yellow-light);color:#7a5c00;font-size:0.71rem;font-weight:700;border-radius:5px;padding:2px 7px;margin-bottom:5px}
+.probe-qs{margin-top:10px}
+.probe-qs p{font-size:0.75rem;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.probe-qs ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+.probe-qs li{font-size:0.8rem;color:var(--ink-mid);padding-left:14px;position:relative;line-height:1.45}
+.probe-qs li::before{content:"›";position:absolute;left:0;color:var(--green);font-weight:700}
+
+/* ── OBJECTIONS ── */
+.obj-list{display:flex;flex-direction:column;gap:12px}
+.obj-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .2s}
+.obj-card:hover{box-shadow:var(--shadow-lg)}
+.obj-header{display:flex;align-items:center;padding:15px 18px;cursor:pointer;gap:12px}
+.obj-tag{font-size:0.68rem;font-weight:700;border-radius:5px;padding:3px 8px;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px}
+.obj-tag.red{background:var(--red-light);color:var(--red)}
+.obj-tag.blue{background:var(--blue-light);color:var(--blue)}
+.obj-tag.yellow{background:var(--yellow-light);color:#7a5c00}
+.obj-q{font-weight:600;font-size:0.92rem;color:var(--ink);flex:1}
+.chev{color:var(--ink-light);font-size:1rem;transition:transform .25s;flex-shrink:0}
+.obj-card.open .chev{transform:rotate(180deg)}
+.obj-body{display:none;padding:0 18px 18px;border-top:1.5px solid var(--border)}
+.obj-card.open .obj-body{display:block}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.snum{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0;margin-top:2px}
+.snum.l{background:var(--blue-light);color:var(--blue)}
+.snum.v{background:var(--yellow-light);color:#7a5c00}
+.snum.c{background:var(--green-light);color:var(--green-dark)}
+.snum.i{background:var(--orange-light);color:#a04000}
+.stxt{font-size:0.83rem;line-height:1.55;color:var(--ink-mid)}
+.stxt em{display:block;margin-top:5px;font-style:italic;color:var(--ink);background:var(--surface);border-left:3px solid var(--green);padding:7px 10px;border-radius:0 6px 6px 0;font-size:0.82rem}
+.stxt em.blue-border{border-color:var(--blue)}
+.stxt em.orange-border{border-color:var(--orange)}
+.tip-callout{margin-top:12px;background:var(--green-light);border-radius:var(--radius-sm);padding:10px 13px;font-size:0.8rem;color:var(--green-dark);display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+
+/* ── SCRIPTS ── */
+.call-types-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px;margin-bottom:28px}
+.ct-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);overflow:hidden;box-shadow:var(--shadow)}
+.ct-head{padding:13px 17px;display:flex;align-items:center;gap:10px}
+.ct-head.ib{background:linear-gradient(90deg,#004d26,#00a651)}
+.ct-head.ob{background:linear-gradient(90deg,#1a237e,#3949ab)}
+.ct-label{font-size:0.67rem;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.5px}
+.ct-name{font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:0.88rem}
+.ct-badge{margin-left:auto;background:rgba(255,255,255,.2);color:white;font-size:0.67rem;font-weight:700;border-radius:10px;padding:3px 9px}
+.ct-body{padding:14px 17px}
+.ct-goals{font-size:0.75rem;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.ct-script{font-size:0.82rem;line-height:1.55;color:var(--ink);background:var(--surface);border-radius:var(--radius-sm);padding:10px 12px;border-left:3px solid var(--green);font-style:italic}
+.ct-script.blue-b{border-color:var(--blue)}
+.flow-box{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);padding:20px;box-shadow:var(--shadow);margin-bottom:20px}
+.flow-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--ink);margin-bottom:15px;display:flex;align-items:center;gap:8px}
+.flow-steps{display:flex;flex-direction:column;gap:0}
+.flow-step{display:flex;gap:13px;align-items:flex-start}
+.flow-num-col{display:flex;flex-direction:column;align-items:center}
+.flow-num{width:30px;height:30px;border-radius:50%;background:var(--green);color:white;font-weight:700;font-size:0.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.flow-line{width:2px;background:var(--green-mid);flex:1;min-height:20px;margin:2px 0}
+.flow-step:last-child .flow-line{display:none}
+.flow-content{padding:2px 0 18px}
+.flow-step-title{font-weight:700;font-size:0.88rem;color:var(--ink);margin-bottom:3px}
+.flow-step-desc{font-size:0.82rem;color:var(--ink-mid);line-height:1.5}
+.flow-step-ex{font-size:0.8rem;font-style:italic;color:var(--green-dark);margin-top:5px;background:var(--green-light);border-radius:6px;padding:6px 10px}
+
+/* ── SIMULATOR ── */
+.sim-wrap{display:grid;grid-template-columns:240px 1fr;gap:18px}
+.sim-sidebar{display:flex;flex-direction:column;gap:8px}
+.sim-sb-title{font-size:0.72rem;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.5px;padding:0 2px;margin-bottom:4px}
+.sim-btn{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;cursor:pointer;text-align:left;transition:all .2s;font-family:'DM Sans',sans-serif;width:100%}
+.sim-btn:hover{border-color:var(--green)}
+.sim-btn.active{border-color:var(--green);background:var(--green-light)}
+.sim-btn .sl{font-size:0.68rem;font-weight:700;color:var(--green-dark);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.sim-btn .sn{font-weight:600;font-size:0.86rem;color:var(--ink)}
+.sim-btn .sd{font-size:0.74rem;color:var(--ink-light);margin-top:2px}
+.sim-main{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:500px;overflow:hidden}
+.sim-top{background:linear-gradient(90deg,#005c2e,var(--green));padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
+.sim-top-title{font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:0.9rem}
+.sim-badge{background:rgba(255,255,255,.2);color:white;font-size:0.7rem;font-weight:600;border-radius:12px;padding:3px 11px}
+.sim-chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg.ag{margin-left:auto;flex-direction:row-reverse;max-width:82%}
+.msg.cl{margin-right:auto;max-width:82%}
+.mavatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.msg.cl .mavatar{background:#dde}
+.msg.ag .mavatar{background:var(--green-light)}
+.mbubble{border-radius:14px;padding:9px 13px;font-size:0.86rem;line-height:1.5}
+.msg.cl .mbubble{background:white;border:1.5px solid var(--border);color:var(--ink);border-top-left-radius:4px}
+.msg.ag .mbubble{background:var(--green-dark);color:white;border-top-right-radius:4px}
+.mlabel{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;color:var(--ink-light)}
+.msg.ag .mlabel{text-align:right;color:rgba(255,255,255,.6)}
+.sim-opts{padding:14px 18px;border-top:1.5px solid var(--border);background:white}
+.opts-label{font-size:0.7rem;font-weight:700;color:var(--ink-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.opts-grid{display:flex;flex-direction:column;gap:7px}
+.opt{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 13px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.83rem;color:var(--ink);transition:all .2s;line-height:1.4}
+.opt:hover{border-color:var(--green);background:var(--green-light);color:var(--green-dark)}
+.fb-box{padding:13px 18px;border-top:1.5px solid var(--border);background:white;display:none}
+.fb-box.vis{display:block}
+.fb{border-radius:var(--radius-sm);padding:11px 13px;font-size:0.82rem;line-height:1.5}
+.fb.great{background:var(--green-light);color:var(--green-dark);border-left:3px solid var(--green)}
+.fb.ok{background:var(--yellow-light);color:#7a5c00;border-left:3px solid var(--yellow)}
+.fb.poor{background:var(--red-light);color:var(--red);border-left:3px solid var(--red)}
+.next-btn{margin-top:9px;background:var(--green);color:white;border:none;border-radius:var(--radius-sm);padding:8px 18px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.83rem;cursor:pointer;transition:background .2s}
+.next-btn:hover{background:var(--green-dark)}
+.rst-btn{background:none;border:1.5px solid var(--green);color:var(--green-dark);border-radius:var(--radius-sm);padding:7px 15px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.81rem;cursor:pointer;margin-left:8px;transition:all .2s}
+.rst-btn:hover{background:var(--green-light)}
+.complete-msg{text-align:center;padding:30px 20px}
+.complete-msg h3{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--green-dark);margin-bottom:8px}
+.complete-msg p{color:var(--ink-mid);font-size:0.88rem}
+
+/* UTILITY */
+.section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--ink);margin:24px 0 12px;display:flex;align-items:center;gap:7px}
+.tip-bar{background:linear-gradient(90deg,#005c2e,#00a651);color:white;border-radius:var(--radius);padding:12px 18px;font-size:0.85rem;margin-bottom:20px;display:flex;align-items:center;gap:9px;line-height:1.45}
+
+@media(max-width:640px){
+  .sim-wrap{grid-template-columns:1fr}
+  .sim-sidebar{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .sim-btn{min-width:160px}
+  .plans-grid,.ben-grid,.call-types-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PODERsalud <span class="divider">|</span> <span class="sub" id="hdr-sub">Herramienta de Agente</span></div>
+  <div class="lang-toggle">
+    <button class="active" onclick="setLang('es')">ES</button>
+    <button onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('plans')" id="tab-plans">
+    <span class="ti">📋</span> <span data-es="Planes" data-en="Plans">Planes</span>
+  </button>
+  <button class="nav-tab" onclick="showSection('benefits')" id="tab-benefits">
+    <span class="ti">💊</span> <span data-es="Beneficios" data-en="Benefits">Beneficios</span>
+  </button>
+  <button class="nav-tab" onclick="showSection('objections')" id="tab-objections">
+    <span class="ti">🛡️</span> <span data-es="Objeciones" data-en="Objections">Objeciones</span>
+  </button>
+  <button class="nav-tab" onclick="showSection('scripts')" id="tab-scripts">
+    <span class="ti">📞</span> <span data-es="Guión & Flujo" data-en="Scripts & Flow">Guión &amp; Flujo</span>
+  </button>
+  <button class="nav-tab" onclick="showSection('simulator')" id="tab-simulator">
+    <span class="ti">🎯</span> <span data-es="Simulador" data-en="Simulator">Simulador</span>
+  </button>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════ PLANS ═══════════════ -->
+<div class="section active" id="section-plans">
+  <p class="page-title" data-es="Nuestros Planes" data-en="Our Plans">Nuestros Planes</p>
+  <p class="page-sub" data-es="Tres membresías para cada necesidad. Sin contrato, sin letra chiquita." data-en="Three memberships for every need. No contract, no hidden fees.">Tres membresías para cada necesidad. Sin contrato, sin letra chiquita.</p>
+
+  <div class="tip-bar">💡 <span data-es="Consejo: Escucha primero la situación del cliente antes de mencionar precios. Conecta el plan con su necesidad específica." data-en="Tip: Listen to the client's situation before mentioning prices. Connect the plan to their specific need.">Consejo: Escucha primero la situación del cliente antes de mencionar precios. Conecta el plan con su necesidad específica.</span></div>
+
+  <div class="plans-grid">
+    <!-- Healthcare+ -->
+    <div class="plan-card">
+      <div class="ph g">
+        <div><div class="pname">Healthcare+</div><div class="psub" data-es="Plan más completo" data-en="Most complete plan">Plan más completo</div></div>
+        <div class="pprice">$25<small data-es="/mes" data-en="/mo">/mes</small></div>
+      </div>
+      <div class="pb">
+        <div class="plan-tag main-plan" data-es="✅ Plan Principal" data-en="✅ Main Plan">✅ Plan Principal</div>
+        <div class="pills">
+          <span class="pill g">🩺 Teladoc 24/7</span>
+          <span class="pill g">💊 Medicamentos</span>
+          <span class="pill g">🦷 Dental</span>
+          <span class="pill g">👁️ Visión</span>
+          <span class="pill g">🧪 Laboratorios</span>
+          <span class="pill g">🧠 Salud Mental</span>
+          <span class="pill g">🔬 MRI / CT</span>
+          <span class="pill g">👂 Audición</span>
+          <span class="pill g">✈️ Viajes</span>
+        </div>
+        <div class="pitch" data-es="Ideal para familias sin seguro o con cobertura limitada. Cubre al titular, pareja e hijos menores de 26 años. Acceso inmediato, sin trámites." data-en="Ideal for families without insurance or with limited coverage. Covers the member, partner and children under 26. Immediate access, no paperwork.">Ideal para familias sin seguro o con cobertura limitada. Cubre al titular, pareja e hijos menores de 26 años. Acceso inmediato, sin trámites.</div>
+      </div>
+    </div>
+
+    <!-- Dental+ -->
+    <div class="plan-card">
+      <div class="ph t">
+        <div><div class="pname">Dental+</div><div class="psub" data-es="Salud bucal y más" data-en="Oral health and more">Salud bucal y más</div></div>
+        <div class="pprice">$15<small data-es="/mes" data-en="/mo">/mes</small></div>
+      </div>
+      <div class="pb">
+        <div class="plan-tag alt-plan" data-es="🦷 Especializado" data-en="🦷 Specialized">🦷 Especializado</div>
+        <div class="pills">
+          <span class="pill t">🦷 Dental Aetna</span>
+          <span class="pill t">👁️ Visión</span>
+          <span class="pill t">💊 Medicamentos</span>
+        </div>
+        <div class="pitch tb" data-es="Perfecto como opción de entrada o para quien solo necesita dental y visión. Acceso a +260,000 dentistas en la red Aetna con descuentos del 15% al 50%." data-en="Perfect as an entry option or for those who only need dental and vision. Access to 260,000+ dentists in the Aetna network with 15–50% discounts.">Perfecto como opción de entrada o para quien solo necesita dental y visión. Acceso a +260,000 dentistas en la red Aetna con descuentos del 15% al 50%.</div>
+      </div>
+    </div>
+
+    <!-- PetCare+ -->
+    <div class="plan-card">
+      <div class="ph o">
+        <div><div class="pname">PetCare+</div><div class="psub" data-es="Para su familia de 4 patas" data-en="For your four-legged family">Para su familia de 4 patas</div></div>
+        <div class="pprice">$18<small data-es="/mes" data-en="/mo">/mes</small></div>
+      </div>
+      <div class="pb">
+        <div class="plan-tag pet-plan" data-es="🐾 Mascotas" data-en="🐾 Pets">🐾 Mascotas</div>
+        <div class="pills">
+          <span class="pill o">🐶 Vet virtual 24/7</span>
+          <span class="pill o">💊 Medicamentos</span>
+          <span class="pill o">🏥 Desc. Veterinario</span>
+        </div>
+        <div class="pitch ob" data-es="Veterinario virtual 24/7, descuentos en clínicas y medicamentos para mascotas. Para quien considera a su mascota parte de la familia." data-en="24/7 virtual vet, discounts at clinics and on pet medications. For those who consider their pet part of the family.">Veterinario virtual 24/7, descuentos en clínicas y medicamentos para mascotas. Para quien considera a su mascota parte de la familia.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison tip -->
+  <div class="section-title">⚖️ <span data-es="¿Cuándo ofrecer cada plan?" data-en="When to offer each plan?">¿Cuándo ofrecer cada plan?</span></div>
+  <div class="ben-grid">
+    <div class="ben-card">
+      <div class="bt">✅ <span data-es="Ofrece Healthcare+ cuando..." data-en="Offer Healthcare+ when...">Ofrece Healthcare+ cuando...</span></div>
+      <ul class="probe-qs" style="margin-top:4px"><ul>
+        <li data-es="No tiene seguro o tiene seguro muy limitado" data-en="They have no insurance or very limited insurance">No tiene seguro o tiene seguro muy limitado</li>
+        <li data-es="Tiene familia (pareja o hijos)" data-en="They have a family (partner or children)">Tiene familia (pareja o hijos)</li>
+        <li data-es="Toma medicamentos regularmente" data-en="They take medications regularly">Toma medicamentos regularmente</li>
+        <li data-es="Mencionó dificultad para ver al doctor" data-en="Mentioned difficulty seeing a doctor">Mencionó dificultad para ver al doctor</li>
+        <li data-es="Quiere el mayor valor por su dinero" data-en="Wants the most value for their money">Quiere el mayor valor por su dinero</li>
+      </ul>
+    </div>
+    <div class="ben-card">
+      <div class="bt teal-text">🦷 <span data-es="Ofrece Dental+ cuando..." data-en="Offer Dental+ when...">Ofrece Dental+ cuando...</span></div>
+      <ul class="probe-qs" style="margin-top:4px"><ul>
+        <li data-es="Su mayor preocupación es el dentista" data-en="Their main concern is dental care">Su mayor preocupación es el dentista</li>
+        <li data-es="Tiene presupuesto muy ajustado" data-en="They have a very tight budget">Tiene presupuesto muy ajustado</li>
+        <li data-es="Ya tiene seguro médico pero sin dental" data-en="Already has health insurance but no dental">Ya tiene seguro médico pero sin dental</li>
+        <li data-es="Quiere empezar con algo más pequeño" data-en="Wants to start with something smaller">Quiere empezar con algo más pequeño</li>
+      </ul>
+    </div>
+    <div class="ben-card">
+      <div class="bt orange-text">🐾 <span data-es="Ofrece PetCare+ cuando..." data-en="Offer PetCare+ when...">Ofrece PetCare+ cuando...</span></div>
+      <ul class="probe-qs" style="margin-top:4px"><ul>
+        <li data-es="Mencionó que tiene mascota" data-en="Mentioned they have a pet">Mencionó que tiene mascota</li>
+        <li data-es="Se preocupa por los costos del veterinario" data-en="Worried about vet costs">Se preocupa por los costos del veterinario</li>
+        <li data-es="Puede combinarse con otro plan" data-en="Can be combined with another plan">Puede combinarse con otro plan</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BENEFITS ═══════════════ -->
+<div class="section" id="section-benefits">
+  <p class="page-title" data-es="Guía de Beneficios" data-en="Benefits Guide">Guía de Beneficios</p>
+  <p class="page-sub" data-es="Selecciona un beneficio para ver el guión de venta, preguntas clave y ejemplos." data-en="Select a benefit to see the sales pitch, key questions and examples.">Selecciona un beneficio para ver el guión de venta, preguntas clave y ejemplos.</p>
+
+  <div class="ben-filter">
+    <button class="bf active" onclick="filterBen('all')" data-es="Todos" data-en="All">Todos</button>
+    <button class="bf" onclick="filterBen('health')" data-es="Healthcare+" data-en="Healthcare+">Healthcare+</button>
+    <button class="bf" onclick="filterBen('dental')" data-es="Dental+" data-en="Dental+">Dental+</button>
+    <button class="bf" onclick="filterBen('pet')" data-es="PetCare+" data-en="PetCare+">PetCare+</button>
+  </div>
+
+  <div class="ben-grid" id="ben-grid">
+
+    <!-- TELADOC -->
+    <div class="ben-card" data-plan="health">
+      <div class="bt"><span class="bi">🩺</span> <span data-es="Teladoc — Médico 24/7" data-en="Teladoc — Doctor 24/7">Teladoc — Médico 24/7</span></div>
+      <div class="stats"><span class="sb" data-es="$0 por consulta" data-en="$0 per visit">$0 por consulta</span><span class="sb" data-es="24/7 en español" data-en="24/7 in Spanish">24/7 en español</span><span class="sb" data-es="Solo Healthcare+" data-en="Healthcare+ only">Solo Healthcare+</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Con su membresía, puede hablar con un médico licenciado en EE.UU. en cualquier momento, por teléfono o videollamada, en español si lo prefiere, y sin pagar nada por la consulta. Para enfermedades comunes, gripa, infecciones, fiebre, es mucho más rápido y económico que ir a urgencias.&quot;" data-en="&quot;With your membership, you can speak to a licensed U.S. doctor at any time, by phone or video call, in Spanish if you prefer, and pay nothing for the visit. For common illnesses, flu, infections, fever, it's much faster and cheaper than going to the ER.&quot;">"Con su membresía, puede hablar con un médico licenciado en EE.UU. en cualquier momento, por teléfono o videollamada, en español si lo prefiere, y sin pagar nada por la consulta. Para enfermedades comunes, gripa, infecciones, fiebre, es mucho más rápido y económico que ir a urgencias."</span>
+      </div>
+      <div class="probe-qs">
+        <p data-es="Preguntas para detectar necesidad:" data-en="Questions to detect the need:">Preguntas para detectar necesidad:</p>
+        <ul>
+          <li data-es="¿Qué hace cuando alguien en su familia se enferma en la noche o fin de semana?" data-en="What do you do when someone in your family gets sick at night or on weekends?">¿Qué hace cuando alguien en su familia se enferma en la noche o fin de semana?</li>
+          <li data-es="¿Ha tenido que ir a urgencias por algo menor?" data-en="Have you had to go to the ER for something minor?">¿Ha tenido que ir a urgencias por algo menor?</li>
+          <li data-es="¿Tiene hijos pequeños en casa?" data-en="Do you have young children at home?">¿Tiene hijos pequeños en casa?</li>
+        </ul>
+      </div>
+      <div class="ex-tag" data-es="Ejemplo" data-en="Example">Ejemplo</div>
+      <div class="stxt" data-es="&quot;Mi hijo se enfermó el domingo a las 11 de la noche.&quot; → Con Teladoc, llama al doctor desde casa, recibe diagnóstico y receta sin salir ni pagar extra." data-en="&quot;My son got sick Sunday at 11pm.&quot; → With Teladoc, they call the doctor from home, get a diagnosis and prescription without going out or paying extra.">"Mi hijo se enfermó el domingo a las 11 de la noche." → Con Teladoc, llama al doctor desde casa, recibe diagnóstico y receta sin salir ni pagar extra.</div>
+    </div>
+
+    <!-- MEDICAMENTOS -->
+    <div class="ben-card" data-plan="health">
+      <div class="bt"><span class="bi">💊</span> <span data-es="Descuentos en Medicamentos" data-en="Prescription Discounts">Descuentos en Medicamentos</span></div>
+      <div class="stats"><span class="sb" data-es="10%–85% descuento" data-en="10%–85% discount">10%–85% descuento</span><span class="sb" data-es="Walgreens, CVS, Walmart" data-en="Walgreens, CVS, Walmart">Walgreens, CVS, Walmart</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Con la membresía puede ahorrar entre el 10% y el 85% en sus medicamentos en farmacias como Walgreens, CVS o Walmart. Puede buscar su medicamento en el portal, comparar precios en distintas farmacias y elegir la más económica antes de salir de casa.&quot;" data-en="&quot;With the membership you can save between 10% and 85% on your medications at pharmacies like Walgreens, CVS or Walmart. You can look up your medication on the portal, compare prices at different pharmacies and choose the cheapest one before leaving home.&quot;">"Con la membresía puede ahorrar entre el 10% y el 85% en sus medicamentos en farmacias como Walgreens, CVS o Walmart. Puede buscar su medicamento en el portal, comparar precios en distintas farmacias y elegir la más económica antes de salir de casa."</span>
+      </div>
+      <div class="probe-qs">
+        <p data-es="Preguntas para detectar necesidad:" data-en="Questions to detect the need:">Preguntas para detectar necesidad:</p>
+        <ul>
+          <li data-es="¿Usted o alguien en su familia toma medicamentos todos los meses?" data-en="Do you or anyone in your family take medications every month?">¿Usted o alguien en su familia toma medicamentos todos los meses?</li>
+          <li data-es="¿Tiene alguna condición como diabetes, presión alta o colesterol?" data-en="Do you have a condition like diabetes, high blood pressure or cholesterol?">¿Tiene alguna condición como diabetes, presión alta o colesterol?</li>
+          <li data-es="¿Alguna vez ha dejado de comprar su medicina por el precio?" data-en="Have you ever skipped buying your medication because of the price?">¿Alguna vez ha dejado de comprar su medicina por el precio?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- DENTAL -->
+    <div class="ben-card" data-plan="dental">
+      <div class="bt teal-text"><span class="bi">🦷</span> <span data-es="Dental — Red Aetna" data-en="Dental — Aetna Network">Dental — Red Aetna</span></div>
+      <div class="stats"><span class="sb t" data-es="15%–50% descuento" data-en="15%–50% discount">15%–50% descuento</span><span class="sb t" data-es="+260,000 dentistas" data-en="260,000+ dentists">+260,000 dentistas</span><span class="sb t" data-es="Healthcare+ y Dental+" data-en="Healthcare+ & Dental+">Healthcare+ y Dental+</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Tiene acceso a más de 260,000 dentistas en la red Aetna con descuentos del 15% al 50%. Eso incluye limpiezas, radiografías, empastes, coronas y hasta ortodoncia. Solo busca un dentista participante en el portal, agenda su cita y presenta su membresía.&quot;" data-en="&quot;You have access to over 260,000 dentists in the Aetna network with discounts of 15% to 50%. That includes cleanings, x-rays, fillings, crowns and even orthodontics. Just find a participating dentist on the portal, schedule your appointment and show your membership.&quot;">"Tiene acceso a más de 260,000 dentistas en la red Aetna con descuentos del 15% al 50%. Eso incluye limpiezas, radiografías, empastes, coronas y hasta ortodoncia. Solo busca un dentista participante en el portal, agenda su cita y presenta su membresía."</span>
+      </div>
+      <div class="probe-qs">
+        <p data-es="Preguntas para detectar necesidad:" data-en="Questions to detect the need:">Preguntas para detectar necesidad:</p>
+        <ul>
+          <li data-es="¿Cuándo fue la última vez que fue al dentista?" data-en="When was the last time you went to the dentist?">¿Cuándo fue la última vez que fue al dentista?</li>
+          <li data-es="¿Ha postergado algún tratamiento por el costo?" data-en="Have you delayed any treatment because of the cost?">¿Ha postergado algún tratamiento por el costo?</li>
+          <li data-es="¿Sus hijos han tenido revisión dental este año?" data-en="Have your children had a dental checkup this year?">¿Sus hijos han tenido revisión dental este año?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- VISION -->
+    <div class="ben-card" data-plan="dental">
+      <div class="bt teal-text"><span class="bi">👁️</span> <span data-es="Visión — Lentes y Exámenes" data-en="Vision — Glasses & Exams">Visión — Lentes y Exámenes</span></div>
+      <div class="stats"><span class="sb t" data-es="10%–60% descuento" data-en="10%–60% discount">10%–60% descuento</span><span class="sb t" data-es="LensCrafters, Target Optical" data-en="LensCrafters, Target Optical">LensCrafters, Target Optical</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Con la membresía tiene descuentos del 10% al 60% en exámenes de la vista, lentes, armazones y más, en tiendas como LensCrafters o Target Optical. Para toda la familia, no solo para usted.&quot;" data-en="&quot;With the membership you get 10% to 60% discounts on eye exams, lenses, frames and more, at stores like LensCrafters or Target Optical. For the whole family, not just you.&quot;">"Con la membresía tiene descuentos del 10% al 60% en exámenes de la vista, lentes, armazones y más, en tiendas como LensCrafters o Target Optical. Para toda la familia, no solo para usted."</span>
+      </div>
+      <div class="probe-qs">
+        <p data-es="Preguntas para detectar necesidad:" data-en="Questions to detect the need:">Preguntas para detectar necesidad:</p>
+        <ul>
+          <li data-es="¿Usted o sus hijos usan lentes?" data-en="Do you or your children wear glasses?">¿Usted o sus hijos usan lentes?</li>
+          <li data-es="¿Cuándo fue su último examen de la vista?" data-en="When was your last eye exam?">¿Cuándo fue su último examen de la vista?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SALUD MENTAL -->
+    <div class="ben-card" data-plan="health">
+      <div class="bt"><span class="bi">🧠</span> <span data-es="Salud Mental — 6 Sesiones" data-en="Mental Health — 6 Sessions">Salud Mental — 6 Sesiones</span></div>
+      <div class="stats"><span class="sb" data-es="6 sesiones/año" data-en="6 sessions/year">6 sesiones/año</span><span class="sb" data-es="Sin costo adicional" data-en="No extra cost">Sin costo adicional</span><span class="sb" data-es="En español" data-en="In Spanish">En español</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;La membresía incluye 6 sesiones de salud mental por persona por tema al año, sin costo extra. Puede hablar con un profesional certificado sobre estrés, ansiedad, duelo, problemas de pareja y más, por teléfono o videollamada, en español.&quot;" data-en="&quot;The membership includes 6 mental health sessions per person per topic per year, at no extra cost. You can speak with a certified professional about stress, anxiety, grief, relationship issues and more, by phone or video call, in Spanish.&quot;">"La membresía incluye 6 sesiones de salud mental por persona por tema al año, sin costo extra. Puede hablar con un profesional certificado sobre estrés, ansiedad, duelo, problemas de pareja y más, por teléfono o videollamada, en español."</span>
+      </div>
+    </div>
+
+    <!-- LABORATORIOS -->
+    <div class="ben-card" data-plan="health">
+      <div class="bt"><span class="bi">🧪</span> <span data-es="Laboratorios — Pruebas con Descuento" data-en="Lab Tests — Discounted">Laboratorios — Pruebas con Descuento</span></div>
+      <div class="stats"><span class="sb" data-es="10%–80% descuento" data-en="10%–80% discount">10%–80% descuento</span><span class="sb" data-es="+2,000 laboratorios" data-en="2,000+ labs">+2,000 laboratorios</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Puede hacerse análisis de colesterol, diabetes, tiroides y más, con descuentos del 10% al 80%, en más de 2,000 laboratorios en todo el país, incluyendo LabCorp. Sin necesidad de seguro.&quot;" data-en="&quot;You can get cholesterol, diabetes, thyroid and other tests with 10%–80% discounts, at over 2,000 labs nationwide, including LabCorp. No insurance required.&quot;">"Puede hacerse análisis de colesterol, diabetes, tiroides y más, con descuentos del 10% al 80%, en más de 2,000 laboratorios en todo el país, incluyendo LabCorp. Sin necesidad de seguro."</span>
+      </div>
+    </div>
+
+    <!-- MRI/CT -->
+    <div class="ben-card" data-plan="health">
+      <div class="bt"><span class="bi">🔬</span> <span data-es="Imagenología — MRI y CT" data-en="Imaging — MRI & CT">Imagenología — MRI y CT</span></div>
+      <div class="stats"><span class="sb" data-es="40%–75% descuento" data-en="40%–75% discount">40%–75% descuento</span><span class="sb" data-es="MRI puede pasar de $1,000 a ~$400" data-en="MRI can drop from $1,000 to ~$400">MRI: $1,000 → ~$400</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Si alguna vez necesita una resonancia o tomografía, que normalmente cuesta más de $1,000, con la membresía puede acceder a descuentos del 40% al 75%. Es un beneficio que la gente no espera tener y que puede ahorrarle cientos de dólares.&quot;" data-en="&quot;If you ever need an MRI or CT scan, which normally costs over $1,000, with the membership you can access 40%–75% discounts. It's a benefit people don't expect to have and can save you hundreds of dollars.&quot;">"Si alguna vez necesita una resonancia o tomografía, que normalmente cuesta más de $1,000, con la membresía puede acceder a descuentos del 40% al 75%. Es un beneficio que la gente no espera tener y que puede ahorrarle cientos de dólares."</span>
+      </div>
+    </div>
+
+    <!-- DIABETES -->
+    <div class="ben-card" data-plan="health">
+      <div class="bt"><span class="bi">💉</span> <span data-es="Suministros para Diabetes" data-en="Diabetes Supplies">Suministros para Diabetes</span></div>
+      <div class="stats"><span class="sb" data-es="Descuentos significativos" data-en="Significant discounts">Descuentos significativos</span><span class="sb" data-es="Entrega a domicilio" data-en="Home delivery">Entrega a domicilio</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Si usted o alguien en su familia tiene diabetes, con la membresía puede ordenar monitores, tiras reactivas, lancetas y jeringas con descuento, y recibirlos directamente en casa. Sin filas, sin pagar precio completo.&quot;" data-en="&quot;If you or someone in your family has diabetes, with the membership you can order monitors, test strips, lancets and syringes at a discount, delivered right to your home. No lines, no full price.&quot;">"Si usted o alguien en su familia tiene diabetes, con la membresía puede ordenar monitores, tiras reactivas, lancetas y jeringas con descuento, y recibirlos directamente en casa. Sin filas, sin pagar precio completo."</span>
+      </div>
+    </div>
+
+    <!-- PET -->
+    <div class="ben-card" data-plan="pet">
+      <div class="bt orange-text"><span class="bi">🐾</span> <span data-es="PetCare — Veterinario 24/7" data-en="PetCare — Vet 24/7">PetCare — Veterinario 24/7</span></div>
+      <div class="stats"><span class="sb o" data-es="Vet virtual 24/7" data-en="Virtual vet 24/7">Vet virtual 24/7</span><span class="sb o" data-es="Desc. en clínicas" data-en="Clinic discounts">Desc. en clínicas</span><span class="sb o" data-es="Solo $18/mes" data-en="Only $18/mo">Solo $18/mes</span></div>
+      <div class="script-pitch">
+        <strong data-es="Diga esto:" data-en="Say this:">Diga esto:</strong><br>
+        <span data-es="&quot;Para muchas familias, la mascota es parte del hogar. Con PetCare+ tiene acceso a un veterinario virtual las 24 horas, descuentos en clínicas y en medicamentos para su mascota, todo por $18 al mes.&quot;" data-en="&quot;For many families, the pet is part of the household. With PetCare+ you have access to a virtual vet 24 hours a day, discounts at clinics and on pet medications, all for $18 a month.&quot;">"Para muchas familias, la mascota es parte del hogar. Con PetCare+ tiene acceso a un veterinario virtual las 24 horas, descuentos en clínicas y en medicamentos para su mascota, todo por $18 al mes."</span>
+      </div>
+      <div class="probe-qs">
+        <p data-es="Preguntas para detectar necesidad:" data-en="Questions to detect the need:">Preguntas para detectar necesidad:</p>
+        <ul>
+          <li data-es="¿Tiene mascotas en casa?" data-en="Do you have pets at home?">¿Tiene mascotas en casa?</li>
+          <li data-es="¿Se le ha complicado pagar al veterinario?" data-en="Has paying for the vet been difficult?">¿Se le ha complicado pagar al veterinario?</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ OBJECTIONS ═══════════════ -->
+<div class="section" id="section-objections">
+  <p class="page-title" data-es="Manejo de Objeciones" data-en="Objection Handling">Manejo de Objeciones</p>
+  <p class="page-sub" data-es="Una objeción no es un rechazo. Es una pregunta disfrazada. Escucha, valida y vuelve a invitar." data-en="An objection is not a rejection. It's a question in disguise. Listen, validate and re-invite.">Una objeción no es un rechazo. Es una pregunta disfrazada. Escucha, valida y vuelve a invitar.</p>
+
+  <div class="obj-list">
+
+    <!-- OBJECTION 1: Ya tengo seguro -->
+    <div class="obj-card" id="obj1">
+      <div class="obj-header" onclick="toggleObj('obj1')">
+        <span class="obj-tag red" data-es="Muy Común" data-en="Very Common">Muy Común</span>
+        <span class="obj-q" data-es="&quot;Ya tengo seguro médico / seguro del trabajo / Medicaid.&quot;" data-en="&quot;I already have health insurance / employer insurance / Medicaid.&quot;">"Ya tengo seguro médico / seguro del trabajo / Medicaid."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="OYE" data-en="HEAR">OYE</div><div class="stxt"><strong data-es="Valida sin contradecir:" data-en="Validate without contradicting:">Valida sin contradecir:</strong><em data-es="&quot;¡Qué bueno que tiene esa cobertura! Eso es muy importante.&quot;" data-en="&quot;That's great that you have that coverage! That's very important.&quot;">"¡Qué bueno que tiene esa cobertura! Eso es muy importante."</em></div></div>
+          <div class="step"><div class="snum v" data-es="PTE" data-en="ASK">PTE</div><div class="stxt"><strong data-es="Explora los huecos con una pregunta:" data-en="Explore the gaps with a question:">Explora los huecos con una pregunta:</strong><em data-es="&quot;¿Y ese seguro le cubre el dentista? ¿Los medicamentos? ¿Las visitas tienen algún copago?&quot;" data-en="&quot;And does that insurance cover dental? Medications? Do visits have a copay?&quot;">"¿Y ese seguro le cubre el dentista? ¿Los medicamentos? ¿Las visitas tienen algún copago?"</em></div></div>
+          <div class="step"><div class="snum c" data-es="ACL" data-en="CLAR">ACL</div><div class="stxt"><strong data-es="Reposiciona como complemento, no competencia:" data-en="Reposition as a complement, not competition:">Reposiciona como complemento, no competencia:</strong><em data-es="&quot;PODERsalud no reemplaza su seguro, lo complementa. Por ejemplo, muchos seguros no cubren dentista o tienen deducibles altos en medicamentos. Con la membresía, esos gastos de bolsillo pueden bajar bastante.&quot;" data-en="&quot;PODERsalud doesn't replace your insurance, it complements it. For example, many insurance plans don't cover dental or have high deductibles on medications. With the membership, those out-of-pocket costs can drop significantly.&quot;">"PODERsalud no reemplaza su seguro, lo complementa. Por ejemplo, muchos seguros no cubren dentista o tienen deducibles altos en medicamentos. Con la membresía, esos gastos de bolsillo pueden bajar bastante."</em></div></div>
+          <div class="step"><div class="snum i" data-es="INV" data-en="INV">INV</div><div class="stxt"><strong data-es="Vuelve a invitar con el beneficio más relevante:" data-en="Re-invite with the most relevant benefit:">Vuelve a invitar con el beneficio más relevante:</strong><em data-es="&quot;¿Cuándo fue la última vez que fue al dentista? Muchos de nuestros miembros con seguro lo usan principalmente para eso y ahorran mucho.&quot;" data-en="&quot;When was the last time you went to the dentist? Many of our members who have insurance use it mainly for that and save a lot.&quot;">"¿Cuándo fue la última vez que fue al dentista? Muchos de nuestros miembros con seguro lo usan principalmente para eso y ahorran mucho."</em></div></div>
+        </div>
+        <div class="tip-callout">💡 <span data-es="Estrategia clave: No compitas con el seguro. Encuentra el hueco, ya sea dental, medicamentos, copagos o visión, y ofrece solución para ese hueco específico." data-en="Key strategy: Don't compete with their insurance. Find the gap, whether dental, medications, copays or vision, and offer a solution for that specific gap.">Estrategia clave: No compitas con el seguro. Encuentra el hueco, ya sea dental, medicamentos, copagos o visión, y ofrece solución para ese hueco específico.</span></div>
+      </div>
+    </div>
+
+    <!-- OBJECTION 2: No quiero médico por teléfono -->
+    <div class="obj-card" id="obj2">
+      <div class="obj-header" onclick="toggleObj('obj2')">
+        <span class="obj-tag red" data-es="Común" data-en="Common">Común</span>
+        <span class="obj-q" data-es="&quot;No quiero hablar con un médico por teléfono. Quiero un doctor en persona.&quot;" data-en="&quot;I don't want to talk to a doctor on the phone. I want a doctor in person.&quot;">"No quiero hablar con un médico por teléfono. Quiero un doctor en persona."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="OYE" data-en="HEAR">OYE</div><div class="stxt"><strong data-es="Valida su preferencia:" data-en="Validate their preference:">Valida su preferencia:</strong><em data-es="&quot;Tiene toda la razón. Hay situaciones donde ver al médico en persona es lo mejor. Eso no cambia con esta membresía.&quot;" data-en="&quot;You're absolutely right. There are situations where seeing a doctor in person is best. That doesn't change with this membership.&quot;">"Tiene toda la razón. Hay situaciones donde ver al médico en persona es lo mejor. Eso no cambia con esta membresía."</em></div></div>
+          <div class="step"><div class="snum v" data-es="ACL" data-en="CLAR">ACL</div><div class="stxt"><strong data-es="Aclara cuándo la telemedicina sí ayuda:" data-en="Clarify when telemedicine does help:">Aclara cuándo la telemedicina sí ayuda:</strong><em data-es="&quot;Teladoc es ideal para cuando usted no puede ir al doctor: una fiebre de noche, una gripa en fin de semana, una infección sencilla. Evita una visita a urgencias que puede costarle $200 o más. Para cosas más serias, claro que va con su médico.&quot;" data-en="&quot;Teladoc is ideal for when you can't get to a doctor: a fever at night, a cold on the weekend, a simple infection. It avoids an ER visit that could cost you $200 or more. For more serious things, of course you go to your doctor.&quot;">"Teladoc es ideal para cuando usted no puede ir al doctor: una fiebre de noche, una gripa en fin de semana, una infección sencilla. Evita una visita a urgencias que puede costarle $200 o más. Para cosas más serias, claro que va con su médico."</em></div></div>
+          <div class="step"><div class="snum c" data-es="GIR" data-en="PIVOT">GIR</div><div class="stxt"><strong data-es="Pivotea a otro beneficio si sigue la duda:" data-en="Pivot to another benefit if the doubt continues:">Pivotea a otro beneficio si sigue la duda:</strong><em data-es="&quot;Si Teladoc no es lo más útil para usted, ¿le interesaría más el ahorro en medicamentos o en el dentista? La membresía tiene 10 beneficios distintos.&quot;" data-en="&quot;If Teladoc isn't the most useful for you, would you be more interested in saving on medications or the dentist? The membership has 10 different benefits.&quot;">"Si Teladoc no es lo más útil para usted, ¿le interesaría más el ahorro en medicamentos o en el dentista? La membresía tiene 10 beneficios distintos."</em></div></div>
+          <div class="step"><div class="snum i" data-es="INV" data-en="INV">INV</div><div class="stxt"><strong data-es="Re-invita con perspectiva:" data-en="Re-invite with perspective:">Re-invita con perspectiva:</strong><em data-es="&quot;Muchos miembros que pensaban lo mismo nos llaman después muy contentos porque lo usaron para sus hijos un fin de semana y les resolvió el problema en 20 minutos.&quot;" data-en="&quot;Many members who thought the same call us later very happy because they used it for their kids on a weekend and it solved the problem in 20 minutes.&quot;">"Muchos miembros que pensaban lo mismo nos llaman después muy contentos porque lo usaron para sus hijos un fin de semana y les resolvió el problema en 20 minutos."</em></div></div>
+        </div>
+        <div class="tip-callout">💡 <span data-es="Si la persona insiste en visita en persona, recuérdale que los otros 9 beneficios, dental, medicamentos, laboratorios, etc., no requieren telemedicina para nada." data-en="If the person insists on in-person visits, remind them that the other 9 benefits, dental, medications, labs, etc., have nothing to do with telemedicine.">Si la persona insiste en visita en persona, recuérdale que los otros 9 beneficios, dental, medicamentos, laboratorios, etc., no requieren telemedicina para nada.</span></div>
+      </div>
+    </div>
+
+    <!-- OBJECTION 3: No tengo dinero -->
+    <div class="obj-card" id="obj3">
+      <div class="obj-header" onclick="toggleObj('obj3')">
+        <span class="obj-tag red" data-es="Muy Común" data-en="Very Common">Muy Común</span>
+        <span class="obj-q" data-es="&quot;No tengo dinero / Está muy caro / No me alcanza.&quot;" data-en="&quot;I don't have money / It's too expensive / I can't afford it.&quot;">"No tengo dinero / Está muy caro / No me alcanza."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="OYE" data-en="HEAR">OYE</div><div class="stxt"><strong data-es="Empatiza sin minimizar:" data-en="Empathize without minimizing:">Empatiza sin minimizar:</strong><em data-es="&quot;Entiendo perfectamente. Cada dólar cuenta y no quiero que sienta que le estoy metiendo un gasto más.&quot;" data-en="&quot;I understand perfectly. Every dollar counts and I don't want you to feel like I'm adding another expense.&quot;">"Entiendo perfectamente. Cada dólar cuenta y no quiero que sienta que le estoy metiendo un gasto más."</em></div></div>
+          <div class="step"><div class="snum v" data-es="CAL" data-en="CALC">CAL</div><div class="stxt"><strong data-es="Muéstrale el ahorro real con números:" data-en="Show them real savings with numbers:">Muéstrale el ahorro real con números:</strong><em data-es="&quot;Por $25 al mes, si usa Teladoc una sola vez, ya se ahorró entre $100 y $200 de una consulta. Si toma medicamentos cada mes, puede ahorrar más del costo de la membresía solo en eso. ¿Cuánto paga actualmente por sus medicinas?&quot;" data-en="&quot;For $25 a month, if you use Teladoc just once, you already saved between $100 and $200 on a visit. If you take medications every month, you can save more than the membership cost on that alone. How much do you currently pay for your medications?&quot;">"Por $25 al mes, si usa Teladoc una sola vez, ya se ahorró entre $100 y $200 de una consulta. Si toma medicamentos cada mes, puede ahorrar más del costo de la membresía solo en eso. ¿Cuánto paga actualmente por sus medicinas?"</em></div></div>
+          <div class="step"><div class="snum c" data-es="OPC" data-en="OPT">OPC</div><div class="stxt"><strong data-es="Ofrece el plan más accesible:" data-en="Offer the most affordable plan:">Ofrece el plan más accesible:</strong><em data-es="&quot;Si $25 se siente mucho por ahora, también tenemos el plan Dental+ por $15 al mes. Es menos de 50 centavos al día y le da acceso a descuentos en dentista, visión y medicamentos.&quot;" data-en="&quot;If $25 feels like a lot right now, we also have the Dental+ plan for $15 a month. That's less than 50 cents a day and gives you access to discounts on dental, vision and medications.&quot;">"Si $25 se siente mucho por ahora, también tenemos el plan Dental+ por $15 al mes. Es menos de 50 centavos al día y le da acceso a descuentos en dentista, visión y medicamentos."</em></div></div>
+          <div class="step"><div class="snum i" data-es="INV" data-en="INV">INV</div><div class="stxt"><strong data-es="Re-invita sin presionar:" data-en="Re-invite without pressure:">Re-invita sin presionar:</strong><em data-es="&quot;Y recuerde, no hay contrato. Si en algún momento siente que no lo está aprovechando, puede cancelar cuando quiera. ¿Le damos una oportunidad?&quot;" data-en="&quot;And remember, there's no contract. If at any point you feel you're not getting value from it, you can cancel whenever you want. Shall we give it a try?&quot;">"Y recuerde, no hay contrato. Si en algún momento siente que no lo está aprovechando, puede cancelar cuando quiera. ¿Le damos una oportunidad?"</em></div></div>
+        </div>
+        <div class="tip-callout">💡 <span data-es="Si dice que genuinamente no puede pagar en este momento, no presiones. Deja una buena impresión: &quot;Entiendo. Si en el futuro cambia su situación, aquí estamos. ¿Puedo enviarle información?&quot;" data-en="If they genuinely cannot pay right now, don't push. Leave a good impression: &quot;I understand. If your situation changes in the future, we're here. May I send you some information?&quot;">Si dice que genuinamente no puede pagar en este momento, no presiones. Deja una buena impresión: "Entiendo. Si en el futuro cambia su situación, aquí estamos. ¿Puedo enviarle información?"</span></div>
+      </div>
+    </div>
+
+    <!-- OBJECTION 4: No tengo tarjeta -->
+    <div class="obj-card" id="obj4">
+      <div class="obj-header" onclick="toggleObj('obj4')">
+        <span class="obj-tag blue" data-es="Solución Clara" data-en="Clear Solution">Solución Clara</span>
+        <span class="obj-q" data-es="&quot;No tengo tarjeta de débito o crédito.&quot;" data-en="&quot;I don't have a debit or credit card.&quot;">"No tengo tarjeta de débito o crédito."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="OYE" data-en="HEAR">OYE</div><div class="stxt"><strong data-es="Normaliza sin hacer sentir mal:" data-en="Normalize without making them feel bad:">Normaliza sin hacer sentir mal:</strong><em data-es="&quot;No se preocupe, eso es más común de lo que cree y tiene solución muy fácil.&quot;" data-en="&quot;Don't worry, that's more common than you think and there's a very easy solution.&quot;">"No se preocupe, eso es más común de lo que cree y tiene solución muy fácil."</em></div></div>
+          <div class="step"><div class="snum c" data-es="SOL" data-en="SOL">SOL</div><div class="stxt"><strong data-es="Explica la tarjeta prepagada:" data-en="Explain the prepaid card:">Explica la tarjeta prepagada:</strong><em data-es="&quot;Para inscribirse necesita una tarjeta, pero puede ser una tarjeta prepagada, de las que venden en Walmart, Walgreens, CVS o Dollar General. Se recarga con efectivo y funciona igual que una tarjeta normal para este tipo de pagos.&quot;" data-en="&quot;To sign up you need a card, but it can be a prepaid card, the kind sold at Walmart, Walgreens, CVS or Dollar General. You reload it with cash and it works just like a regular card for this type of payment.&quot;">"Para inscribirse necesita una tarjeta, pero puede ser una tarjeta prepagada, de las que venden en Walmart, Walgreens, CVS o Dollar General. Se recarga con efectivo y funciona igual que una tarjeta normal para este tipo de pagos."</em></div></div>
+          <div class="step"><div class="snum v" data-es="EJ" data-en="EX">EJ</div><div class="stxt"><strong data-es="Da ejemplos concretos de tarjetas:" data-en="Give concrete card examples:">Da ejemplos concretos de tarjetas:</strong><em data-es="&quot;Las más comunes son Green Dot, Netspend, o las tarjetas Visa y Mastercard de prepago que encuentran en la caja de Walmart. Muchos de nuestros miembros las usan sin ningún problema.&quot;" data-en="&quot;The most common ones are Green Dot, Netspend, or the prepaid Visa and Mastercard cards found at the Walmart checkout. Many of our members use them without any problem.&quot;">"Las más comunes son Green Dot, Netspend, o las tarjetas Visa y Mastercard de prepago que encuentran en la caja de Walmart. Muchos de nuestros miembros las usan sin ningún problema."</em></div></div>
+          <div class="step"><div class="snum i" data-es="INV" data-en="INV">INV</div><div class="stxt"><strong data-es="Propón el siguiente paso:" data-en="Propose the next step:">Propón el siguiente paso:</strong><em data-es="&quot;¿Le parece si hablamos de nuevo mañana o pasado, cuando ya tenga la tarjeta? Yo le guío en el proceso de registro, es muy rápido.&quot;" data-en="&quot;How about we talk again tomorrow or the day after, once you have the card? I'll guide you through the registration process, it's very quick.&quot;">"¿Le parece si hablamos de nuevo mañana o pasado, cuando ya tenga la tarjeta? Yo le guío en el proceso de registro, es muy rápido."</em></div></div>
+        </div>
+        <div class="tip-callout">🛒 <span data-es="Tarjetas prepagadas disponibles en: Walmart, Walgreens, CVS, Dollar General, 7-Eleven. Marcas: Green Dot, Netspend, Vanilla, Bluebird (American Express). El costo de la tarjeta es entre $3 y $5 generalmente." data-en="Prepaid cards available at: Walmart, Walgreens, CVS, Dollar General, 7-Eleven. Brands: Green Dot, Netspend, Vanilla, Bluebird (American Express). The card itself usually costs $3–$5.">Tarjetas prepagadas disponibles en: Walmart, Walgreens, CVS, Dollar General, 7-Eleven. Marcas: Green Dot, Netspend, Vanilla, Bluebird (American Express). El costo de la tarjeta es entre $3 y $5 generalmente.</span></div>
+      </div>
+    </div>
+
+    <!-- OBJECTION 5: Quiero pensarlo -->
+    <div class="obj-card" id="obj5">
+      <div class="obj-header" onclick="toggleObj('obj5')">
+        <span class="obj-tag yellow" data-es="Frecuente" data-en="Frequent">Frecuente</span>
+        <span class="obj-q" data-es="&quot;Déjeme pensarlo / Voy a consultarlo con mi familia.&quot;" data-en="&quot;Let me think about it / I need to talk it over with my family.&quot;">"Déjeme pensarlo / Voy a consultarlo con mi familia."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="VAL" data-en="VAL">VAL</div><div class="stxt"><strong data-es="Respeta la decisión sin rendirse:" data-en="Respect the decision without giving up:">Respeta la decisión sin rendirse:</strong><em data-es="&quot;Claro, es una decisión importante y tiene todo el derecho de tomarse su tiempo.&quot;" data-en="&quot;Of course, it's an important decision and you have every right to take your time.&quot;">"Claro, es una decisión importante y tiene todo el derecho de tomarse su tiempo."</em></div></div>
+          <div class="step"><div class="snum v" data-es="PTE" data-en="ASK">PTE</div><div class="stxt"><strong data-es="Descubre la duda real:" data-en="Uncover the real doubt:">Descubre la duda real:</strong><em data-es="&quot;Para poder ayudarle mejor, ¿hay algo específico que no quedó claro o que le genera duda? A veces hay algo concreto que podemos resolver ahora mismo.&quot;" data-en="&quot;To be able to help you better, is there something specific that wasn't clear or that raises doubt for you? Sometimes there's something concrete we can resolve right now.&quot;">"Para poder ayudarle mejor, ¿hay algo específico que no quedó claro o que le genera duda? A veces hay algo concreto que podemos resolver ahora mismo."</em></div></div>
+          <div class="step"><div class="snum c" data-es="REC" data-en="REM">REC</div><div class="stxt"><strong data-es="Recuerda: sin riesgo, sin contrato:" data-en="Remind them: no risk, no contract:">Recuerda: sin riesgo, sin contrato:</strong><em data-es="&quot;Lo que sí le puedo decir es que no hay contrato. Si lo prueba un mes y siente que no le sirve, cancela sin problema. No hay penalidades ni compromisos a largo plazo.&quot;" data-en="&quot;What I can tell you is that there's no contract. If you try it for a month and feel it's not working for you, you cancel without any problem. No penalties, no long-term commitments.&quot;">"Lo que sí le puedo decir es que no hay contrato. Si lo prueba un mes y siente que no le sirve, cancela sin problema. No hay penalidades ni compromisos a largo plazo."</em></div></div>
+          <div class="step"><div class="snum i" data-es="AGN" data-en="SCHED">AGN</div><div class="stxt"><strong data-es="Agenda el seguimiento:" data-en="Schedule the follow-up:">Agenda el seguimiento:</strong><em data-es="&quot;¿Le parece bien que le llame el [día específico]? Así tiene tiempo de pensarlo y si tiene preguntas, yo estoy disponible para resolverlas.&quot;" data-en="&quot;Would it be okay if I call you on [specific day]? That gives you time to think about it and if you have questions, I'm available to answer them.&quot;">"¿Le parece bien que le llame el [día específico]? Así tiene tiempo de pensarlo y si tiene preguntas, yo estoy disponible para resolverlas."</em></div></div>
+        </div>
+        <div class="tip-callout">💡 <span data-es="Si dice que quiere consultar con su pareja o familia, ofrece agendar una llamada con ambos. Una buena impresión hoy puede convertirse en venta en 3 días." data-en="If they say they want to check with their partner or family, offer to schedule a call with both. A good impression today can turn into a sale in 3 days.">Si dice que quiere consultar con su pareja o familia, ofrece agendar una llamada con ambos. Una buena impresión hoy puede convertirse en venta en 3 días.</span></div>
+      </div>
+    </div>
+
+    <!-- OBJECTION 6: No confío / datos personales -->
+    <div class="obj-card" id="obj6">
+      <div class="obj-header" onclick="toggleObj('obj6')">
+        <span class="obj-tag red" data-es="Delicado" data-en="Sensitive">Delicado</span>
+        <span class="obj-q" data-es="&quot;No confío / No quiero dar mis datos personales.&quot;" data-en="&quot;I don't trust this / I don't want to give my personal information.&quot;">"No confío / No quiero dar mis datos personales."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="VAL" data-en="VAL">VAL</div><div class="stxt"><strong data-es="Empatiza con su desconfianza, es válida:" data-en="Empathize with their distrust, it's valid:">Empatiza con su desconfianza, es válida:</strong><em data-es="&quot;Entiendo totalmente su precaución. Es muy importante cuidar su información y tiene mucho sentido ser cuidadoso.&quot;" data-en="&quot;I completely understand your caution. It's very important to protect your information and it makes a lot of sense to be careful.&quot;">"Entiendo totalmente su precaución. Es muy importante cuidar su información y tiene mucho sentido ser cuidadoso."</em></div></div>
+          <div class="step"><div class="snum c" data-es="ACL" data-en="CLAR">ACL</div><div class="stxt"><strong data-es="Explica quiénes somos:" data-en="Explain who we are:">Explica quiénes somos:</strong><em data-es="&quot;SABEResPODER es una empresa establecida en EE.UU. que lleva años ayudando a familias inmigrantes. Puede buscar nuestro nombre en Google ahora mismo. Nuestro sitio es saberespoder.com.&quot;" data-en="&quot;SABEResPODER is an established U.S. company that has been helping immigrant families for years. You can Google our name right now. Our website is saberespoder.com.&quot;">"SABEResPODER es una empresa establecida en EE.UU. que lleva años ayudando a familias inmigrantes. Puede buscar nuestro nombre en Google ahora mismo. Nuestro sitio es saberespoder.com."</em></div></div>
+          <div class="step"><div class="snum v" data-es="MIN" data-en="MIN">MIN</div><div class="stxt"><strong data-es="Minimiza la información requerida:" data-en="Minimize the information required:">Minimiza la información requerida:</strong><em data-es="&quot;Para el registro solo necesitamos su nombre, teléfono, y método de pago. No pedimos número de seguro social ni documentos migratorios. Es accesible para todos, sin importar su estatus.&quot;" data-en="&quot;For registration we only need your name, phone number, and payment method. We don't ask for your Social Security number or immigration documents. It's accessible to everyone, regardless of immigration status.&quot;">"Para el registro solo necesitamos su nombre, teléfono, y método de pago. No pedimos número de seguro social ni documentos migratorios. Es accesible para todos, sin importar su estatus."</em></div></div>
+          <div class="step"><div class="snum i" data-es="INV" data-en="INV">INV</div><div class="stxt"><strong data-es="Invita a verificar por su cuenta:" data-en="Invite them to verify on their own:">Invita a verificar por su cuenta:</strong><em data-es="&quot;Si quiere, búsquenos en Google o visítenos en saberespoder.com antes de tomar una decisión. Cuando esté listo, con gusto le atiendo.&quot;" data-en="&quot;If you'd like, look us up on Google or visit saberespoder.com before making a decision. When you're ready, I'll be happy to assist you.&quot;">"Si quiere, búsquenos en Google o visítenos en saberespoder.com antes de tomar una decisión. Cuando esté listo, con gusto le atiendo."</em></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBJECTION 7: No me interesa -->
+    <div class="obj-card" id="obj7">
+      <div class="obj-header" onclick="toggleObj('obj7')">
+        <span class="obj-tag yellow" data-en="Tricky" data-es="Difícil">Difícil</span>
+        <span class="obj-q" data-es="&quot;No me interesa / No necesito eso.&quot;" data-en="&quot;I'm not interested / I don't need that.&quot;">"No me interesa / No necesito eso."</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="obj-body">
+        <div class="steps">
+          <div class="step"><div class="snum l" data-es="VAL" data-en="VAL">VAL</div><div class="stxt"><strong data-es="Respeta y repregunta brevemente:" data-en="Respect and ask a brief follow-up:">Respeta y repregunta brevemente:</strong><em data-es="&quot;Entiendo. ¿Me permite hacerle una sola pregunta antes de dejarle ir?&quot;" data-en="&quot;I understand. May I ask you just one quick question before I let you go?&quot;">"Entiendo. ¿Me permite hacerle una sola pregunta antes de dejarle ir?"</em></div></div>
+          <div class="step"><div class="snum c" data-es="PTE" data-en="ASK">PTE</div><div class="stxt"><strong data-es="Encuentra el punto de dolor con una pregunta concreta:" data-en="Find the pain point with a specific question:">Encuentra el punto de dolor con una pregunta concreta:</strong><em data-es="&quot;¿Actualmente tiene fácil acceso a un doctor cuando lo necesita? ¿O hay momentos en que tiene que esperar mucho o pagar más de lo que quisiera?&quot;" data-en="&quot;Do you currently have easy access to a doctor when you need one? Or are there moments when you have to wait a long time or pay more than you'd like?&quot;">"¿Actualmente tiene fácil acceso a un doctor cuando lo necesita? ¿O hay momentos en que tiene que esperar mucho o pagar más de lo que quisiera?"</em></div></div>
+          <div class="step"><div class="snum i" data-es="INV" data-en="INV">INV</div><div class="stxt"><strong data-es="Si responde, conecta. Si insiste, suéltalo con gracia:" data-en="If they respond, connect. If they insist, let them go gracefully:">Si responde, conecta. Si insiste, suéltalo con gracia:</strong><em data-es="&quot;Entiendo perfectamente. Le dejo mi información por si en el futuro surge algo que pueda necesitar. ¡Que tenga un excelente día!&quot;" data-en="&quot;I understand perfectly. I'll leave my information in case something comes up in the future that you might need. Have an excellent day!&quot;">"Entiendo perfectamente. Le dejo mi información por si en el futuro surge algo que pueda necesitar. ¡Que tenga un excelente día!"</em></div></div>
+        </div>
+        <div class="tip-callout">💡 <span data-es="Una buena despedida es también una venta futura. Nunca cuelgues molesto. La persona que hoy dice no puede llamar en 3 meses cuando cambie su situación." data-en="A good goodbye is also a future sale. Never hang up upset. The person who says no today might call in 3 months when their situation changes.">Una buena despedida es también una venta futura. Nunca cuelgues molesto. La persona que hoy dice no puede llamar en 3 meses cuando cambie su situación.</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<div class="section" id="section-scripts">
+  <p class="page-title" data-es="Guiones por Tipo de Llamada" data-en="Scripts by Call Type">Guiones por Tipo de Llamada</p>
+  <p class="page-sub" data-es="Adapta tu tono y apertura según el contexto de cada llamada." data-en="Adapt your tone and opening based on each call's context.">Adapta tu tono y apertura según el contexto de cada llamada.</p>
+
+  <!-- Flow -->
+  <div class="flow-box">
+    <div class="flow-title">⚡ <span data-es="Estructura Universal de Llamada Exitosa" data-en="Universal Successful Call Structure">Estructura Universal de Llamada Exitosa</span></div>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-num-col"><div class="flow-num">1</div><div class="flow-line"></div></div>
+        <div class="flow-content"><div class="flow-step-title" data-es="Saluda y crea contexto" data-en="Greet and create context">Saluda y crea contexto</div><div class="flow-step-desc" data-es="Preséntate con nombre, empresa y por qué llamas. Genera confianza desde el primer segundo." data-en="Introduce yourself with name, company and why you're calling. Build trust from the first second.">Preséntate con nombre, empresa y por qué llamas. Genera confianza desde el primer segundo.</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num-col"><div class="flow-num">2</div><div class="flow-line"></div></div>
+        <div class="flow-content"><div class="flow-step-title" data-es="Escucha activa — Detecta la necesidad" data-en="Active listening — Detect the need">Escucha activa — Detecta la necesidad</div><div class="flow-step-desc" data-es="Haz una o dos preguntas abiertas. ¿Tiene seguro? ¿Toma medicamentos? ¿Ha ido al dentista?" data-en="Ask one or two open questions. Do they have insurance? Take medications? Gone to the dentist?">Haz una o dos preguntas abiertas. ¿Tiene seguro? ¿Toma medicamentos? ¿Ha ido al dentista?</div><div class="flow-step-ex" data-es="&quot;Antes de contarle todo, platíqueme: ¿actualmente tiene algún tipo de cobertura médica?&quot;" data-en="&quot;Before I tell you everything, tell me: do you currently have any type of health coverage?&quot;">"Antes de contarle todo, platíqueme: ¿actualmente tiene algún tipo de cobertura médica?"</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num-col"><div class="flow-num">3</div><div class="flow-line"></div></div>
+        <div class="flow-content"><div class="flow-step-title" data-es="Valida con empatía" data-en="Validate with empathy">Valida con empatía</div><div class="flow-step-desc" data-es="Repite lo que escuchaste para que sienta que lo entendiste. No te saltes este paso." data-en="Repeat what you heard so they feel understood. Don't skip this step.">Repite lo que escuchaste para que sienta que lo entendiste. No te saltes este paso.</div><div class="flow-step-ex" data-es="&quot;Entiendo, eso es difícil cuando los costos están tan altos...&quot;" data-en="&quot;I understand, that's difficult when costs are so high...&quot;">"Entiendo, eso es difícil cuando los costos están tan altos..."</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num-col"><div class="flow-num">4</div><div class="flow-line"></div></div>
+        <div class="flow-content"><div class="flow-step-title" data-es="Presenta el beneficio correcto" data-en="Present the right benefit">Presenta el beneficio correcto</div><div class="flow-step-desc" data-es="Solo el que resuelve su necesidad. Uno o dos, no todos." data-en="Only the one that solves their need. One or two, not all of them.">Solo el que resuelve su necesidad. Uno o dos, no todos.</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num-col"><div class="flow-num">5</div><div class="flow-line"></div></div>
+        <div class="flow-content"><div class="flow-step-title" data-es="Conecta con su situación" data-en="Connect to their situation">Conecta con su situación</div><div class="flow-step-desc" data-es="Usa sus propias palabras: 'Esto le ayudaría porque usted mencionó que...'" data-en="Use their own words: 'This would help you because you mentioned that...'">Usa sus propias palabras: 'Esto le ayudaría porque usted mencionó que...'</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num-col"><div class="flow-num">6</div><div class="flow-line"></div></div>
+        <div class="flow-content"><div class="flow-step-title" data-es="Cierra o agenda seguimiento" data-en="Close or schedule follow-up">Cierra o agenda seguimiento</div><div class="flow-step-desc" data-es="Pide la decisión con claridad y sin presión. Si no hoy, pon fecha concreta." data-en="Ask for the decision clearly and without pressure. If not today, set a specific date.">Pide la decisión con claridad y sin presión. Si no hoy, pon fecha concreta.</div><div class="flow-step-ex" data-es="&quot;¿Le gustaría registrarse ahora? Solo toma 2 minutos.&quot;" data-en="&quot;Would you like to sign up now? It only takes 2 minutes.&quot;">"¿Le gustaría registrarse ahora? Solo toma 2 minutos."</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">📞 <span data-es="Aperturas por Tipo de Llamada" data-en="Openings by Call Type">Aperturas por Tipo de Llamada</span></div>
+  <div class="call-types-grid">
+
+    <div class="ct-card">
+      <div class="ct-head ib"><div><div class="ct-label" data-es="Entrante" data-en="Inbound">Entrante</div><div class="ct-name" data-es="Usuario Interesado" data-en="Interested User">Usuario Interesado</div></div><span class="ct-badge">🟢 Whisper</span></div>
+      <div class="ct-body"><div class="ct-goals" data-es="Objetivo: Confirmar interés → Presentar → Cerrar" data-en="Goal: Confirm interest → Present → Close">Objetivo: Confirmar interés → Presentar → Cerrar</div><div class="ct-script" data-es="&quot;Gracias por comunicarse con PODERsalud, le saluda [Nombre]. Con mucho gusto le atiendo, ¿en qué le puedo apoyar hoy?&quot;" data-en="&quot;Thank you for calling PODERsalud, this is [Name]. It's my pleasure to assist you, how can I help you today?&quot;">"Gracias por comunicarse con PODERsalud, le saluda [Nombre]. Con mucho gusto le atiendo, ¿en qué le puedo apoyar hoy?"</div></div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-head ib"><div><div class="ct-label" data-es="Entrante" data-en="Inbound">Entrante</div><div class="ct-name" data-es="Llamada Perdida Devuelta" data-en="Returned Missed Call">Llamada Perdida Devuelta</div></div><span class="ct-badge">🔴 Sin Whisper</span></div>
+      <div class="ct-body"><div class="ct-goals" data-es="Objetivo: Crear contexto rápido → Generar confianza → Despertar interés" data-en="Goal: Create quick context → Build trust → Spark interest">Objetivo: Crear contexto → Generar confianza → Despertar interés</div><div class="ct-script blue-b" data-es="&quot;Hola [Nombre], le saluda [Nombre del agente] de SABEResPODER. Veo que nos está regresando una llamada, ¿correcto? Con gusto le cuento brevemente de qué se trata.&quot;" data-en="&quot;Hi [Name], this is [Agent Name] from SABEResPODER. I see you're returning our call, is that right? I'd be happy to briefly tell you what it's about.&quot;">"Hola [Nombre], le saluda [Nombre del agente] de SABEResPODER. Veo que nos está regresando una llamada, ¿correcto? Con gusto le cuento brevemente de qué se trata."</div></div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-head ob"><div><div class="ct-label" data-es="Saliente" data-en="Outbound">Saliente</div><div class="ct-name" data-es="Consulado" data-en="Consulate">Consulado</div></div><span class="ct-badge">🤝 Warm</span></div>
+      <div class="ct-body"><div class="ct-goals" data-es="Objetivo: Bienvenida cálida → Recordar contexto → Presentar con más detalle" data-en="Goal: Warm welcome → Recall context → Present in more detail">Objetivo: Bienvenida cálida → Recordar contexto → Presentar</div><div class="ct-script blue-b" data-es="&quot;Hola [Nombre], le saluda [Nombre] de SABEResPODER. ¡Queremos darle la bienvenida oficial! Le conocimos en el consulado de México en [ciudad], y me da gusto llamarle. ¿Hubo algo que le llamó la atención allá?&quot;" data-en="&quot;Hi [Name], this is [Agent] from SABEResPODER. We want to give you an official welcome! We met you at the Mexican consulate in [city] and I'm glad to be calling. Was there something that caught your attention there?&quot;">"Hola [Nombre], le saluda [Nombre] de SABEResPODER. ¡Queremos darle la bienvenida oficial! Le conocimos en el consulado de México en [ciudad]. ¿Hubo algo que le llamó la atención allá?"</div></div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-head ob"><div><div class="ct-label" data-es="Saliente" data-en="Outbound">Saliente</div><div class="ct-name" data-es="Registro en Línea / Paid Media" data-en="Online Registration / Paid Media">Registro en Línea / Paid Media</div></div><span class="ct-badge">📱 Media</span></div>
+      <div class="ct-body"><div class="ct-goals" data-es="Objetivo: Confirmar interés → Presentar valor → Guiar al cierre" data-en="Goal: Confirm interest → Present value → Guide to close">Objetivo: Confirmar interés → Presentar valor → Cerrar</div><div class="ct-script blue-b" data-es="&quot;Hola [Nombre], le saluda [Nombre] de PODERsalud. Le llamamos tras su solicitud para recibir más información. ¿Qué fue lo que más le interesó?&quot;" data-en="&quot;Hi [Name], this is [Agent] from PODERsalud. We're calling following your request for more information. What interested you most?&quot;">"Hola [Nombre], le saluda [Nombre] de PODERsalud. Le llamamos tras su solicitud para recibir más información. ¿Qué fue lo que más le interesó?"</div></div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-head ob"><div><div class="ct-label" data-es="Saliente" data-en="Outbound">Saliente</div><div class="ct-name" data-es="Carrito Abandonado" data-en="Abandoned Cart">Carrito Abandonado</div></div><span class="ct-badge">🛒 Recovery</span></div>
+      <div class="ct-body"><div class="ct-goals" data-es="Objetivo: Retomar interés → Detectar bloqueo → Resolver y guiar" data-en="Goal: Re-engage interest → Find the block → Resolve and guide">Objetivo: Retomar interés → Detectar bloqueo → Resolver</div><div class="ct-script blue-b" data-es="&quot;Hola [Nombre], le saluda [Nombre] de SABEResPODER. Vimos que estuvo a punto de completar su registro en PODERsalud. Quería saber si tiene alguna duda que pueda resolver para que pueda aprovechar sus beneficios.&quot;" data-en="&quot;Hi [Name], this is [Agent] from SABEResPODER. We saw you were close to completing your registration for PODERsalud. I wanted to see if you have any questions I can answer so you can start enjoying your benefits.&quot;">"Hola [Nombre], le saluda [Nombre] de SABEResPODER. Vimos que estuvo a punto de completar su registro. Quería ver si tiene alguna duda para que pueda aprovechar sus beneficios."</div></div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-head ob"><div><div class="ct-label" data-es="Saliente" data-en="Outbound">Saliente</div><div class="ct-name" data-es="Base de Datos / SMS" data-en="Database / SMS">Base de Datos / SMS</div></div><span class="ct-badge">📋 BAU</span></div>
+      <div class="ct-body"><div class="ct-goals" data-es="Objetivo: Recuperar vínculo → Reposicionar → Presentar oportunidad" data-en="Goal: Recover connection → Reposition → Present opportunity">Objetivo: Recuperar vínculo → Reposicionar → Presentar</div><div class="ct-script blue-b" data-es="&quot;Hola [Nombre], le saluda [Nombre] de SABEResPODER. Tal vez nos recuerde, en [mes/año] se registró con nosotros. Le llamo para compartirle algo que muchas familias están aprovechando. ¿Qué tipo de cobertura médica tiene actualmente?&quot;" data-en="&quot;Hi [Name], this is [Agent] from SABEResPODER. You may remember us, in [month/year] you registered with us. I'm calling to share something many families are benefiting from. What type of health coverage do you currently have?&quot;">"Hola [Nombre], le saluda [Nombre] de SABEResPODER. Tal vez nos recuerde, en [mes/año] se registró con nosotros. Le llamo para compartirle algo que muchas familias están aprovechando. ¿Qué cobertura médica tiene actualmente?"</div></div>
+    </div>
+
+  </div>
+
+  <!-- Closing scripts -->
+  <div class="section-title">🎯 <span data-es="Frases de Cierre Efectivas" data-en="Effective Closing Phrases">Frases de Cierre Efectivas</span></div>
+  <div class="ben-grid">
+    <div class="ben-card"><div class="bt">✅ <span data-es="Cierre directo" data-en="Direct close">Cierre directo</span></div><div class="script-pitch" data-es="&quot;¿Le gustaría registrarse ahora? El proceso toma menos de 2 minutos y los beneficios están disponibles de inmediato.&quot;" data-en="&quot;Would you like to sign up now? The process takes less than 2 minutes and the benefits are available immediately.&quot;">"¿Le gustaría registrarse ahora? El proceso toma menos de 2 minutos y los beneficios están disponibles de inmediato."</div></div>
+    <div class="ben-card"><div class="bt">🤔 <span data-es="Cierre con opción" data-en="Choice close">Cierre con opción</span></div><div class="script-pitch" data-es="&quot;¿Prefiere el plan completo por $25 o empezar con el plan Dental+ por $15?&quot;" data-en="&quot;Do you prefer the complete plan at $25 or start with the Dental+ plan at $15?&quot;">"¿Prefiere el plan completo por $25 o empezar con el plan Dental+ por $15?"</div></div>
+    <div class="ben-card"><div class="bt">🔄 <span data-es="Cierre sin riesgo" data-en="No-risk close">Cierre sin riesgo</span></div><div class="script-pitch" data-es="&quot;No hay contrato ni penalidades. Si lo prueba y no le convence, cancela cuando quiera. ¿Le damos una oportunidad?&quot;" data-en="&quot;There's no contract or penalties. If you try it and it doesn't convince you, cancel whenever you want. Shall we give it a try?&quot;">"No hay contrato ni penalidades. Si lo prueba y no le convence, cancela cuando quiera. ¿Le damos una oportunidad?"</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ SIMULATOR ═══════════════ -->
+<div class="section" id="section-simulator">
+  <p class="page-title" data-es="Simulador de Llamadas" data-en="Call Simulator">Simulador de Llamadas</p>
+  <p class="page-sub" data-es="Practica situaciones reales. Selecciona un escenario y responde como lo harías en una llamada." data-en="Practice real situations. Select a scenario and respond as you would on a call.">Practica situaciones reales. Selecciona un escenario y responde como lo harías en una llamada.</p>
+
+  <div class="sim-wrap">
+    <div class="sim-sidebar">
+      <div class="sim-sb-title" data-es="Escenarios" data-en="Scenarios">Escenarios</div>
+      <button class="sim-btn active" onclick="loadScenario(0)">
+        <div class="sl" data-es="Entrante" data-en="Inbound">Entrante</div>
+        <div class="sn" data-es="Sin seguro, tiene familia" data-en="No insurance, has family">Sin seguro, tiene familia</div>
+        <div class="sd" data-es="Nivel: Principiante" data-en="Level: Beginner">Nivel: Principiante</div>
+      </button>
+      <button class="sim-btn" onclick="loadScenario(1)">
+        <div class="sl" data-es="Objeción" data-en="Objection">Objeción</div>
+        <div class="sn" data-es="Ya tengo seguro del trabajo" data-en="I have employer insurance">Ya tengo seguro del trabajo</div>
+        <div class="sd" data-es="Nivel: Intermedio" data-en="Level: Intermediate">Nivel: Intermedio</div>
+      </button>
+      <button class="sim-btn" onclick="loadScenario(2)">
+        <div class="sl" data-es="Objeción" data-en="Objection">Objeción</div>
+        <div class="sn" data-es="No tengo tarjeta" data-en="I don't have a card">No tengo tarjeta</div>
+        <div class="sd" data-es="Nivel: Intermedio" data-en="Level: Intermediate">Nivel: Intermedio</div>
+      </button>
+      <button class="sim-btn" onclick="loadScenario(3)">
+        <div class="sl" data-es="Saliente" data-en="Outbound">Saliente</div>
+        <div class="sn" data-es="Carrito abandonado" data-en="Abandoned cart">Carrito abandonado</div>
+        <div class="sd" data-es="Nivel: Avanzado" data-en="Level: Advanced">Nivel: Avanzado</div>
+      </button>
+      <button class="sim-btn" onclick="loadScenario(4)">
+        <div class="sl" data-es="Objeción" data-en="Objection">Objeción</div>
+        <div class="sn" data-es="No quiero médico por teléfono" data-en="I want in-person doctor">No quiero médico por teléfono</div>
+        <div class="sd" data-es="Nivel: Avanzado" data-en="Level: Advanced">Nivel: Avanzado</div>
+      </button>
+      <button class="sim-btn" onclick="loadScenario(5)">
+        <div class="sl" data-es="Objeción" data-en="Objection">Objeción</div>
+        <div class="sn" data-es="No tengo dinero" data-en="I don't have money">No tengo dinero</div>
+        <div class="sd" data-es="Nivel: Avanzado" data-en="Level: Advanced">Nivel: Avanzado</div>
+      </button>
+    </div>
+
+    <div class="sim-main">
+      <div class="sim-top">
+        <span class="sim-top-title" id="sim-title">Escenario 1 — Sin Seguro</span>
+        <span class="sim-badge" id="sim-step-badge">Paso 1 de 4</span>
+      </div>
+      <div class="sim-chat" id="sim-chat"></div>
+      <div class="sim-opts" id="sim-opts">
+        <div class="opts-label" data-es="¿Cómo responderías?" data-en="How would you respond?">¿Cómo responderías?</div>
+        <div class="opts-grid" id="opts-grid"></div>
+      </div>
+      <div class="fb-box" id="fb-box">
+        <div class="fb" id="fb-content"></div>
+        <div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+          <button class="next-btn" id="next-btn" onclick="nextStep()">Siguiente →</button>
+          <button class="rst-btn" onclick="restartScenario()" data-es="Reiniciar" data-en="Restart">Reiniciar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ─── LANGUAGE ───
+let lang = 'es';
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-es]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + l) || el.textContent;
+  });
+  document.querySelectorAll('.lang-toggle button').forEach((b,i) => {
+    b.classList.toggle('active', (i===0 && l==='es') || (i===1 && l==='en'));
+  });
+  document.getElementById('hdr-sub').textContent = l==='es' ? 'Herramienta de Agente' : 'Agent Tool';
+  // Re-render simulator
+  if (currentScenario !== null) loadScenario(currentScenario);
+}
+
+// ─── NAV ───
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// ─── BENEFITS FILTER ───
+function filterBen(plan) {
+  document.querySelectorAll('.bf').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.ben-card').forEach(c => {
+    if (plan === 'all') { c.style.display = ''; return; }
+    const cp = c.dataset.plan;
+    c.style.display = (cp === plan || (plan==='health' && cp==='health') || (plan==='dental' && cp==='dental') || (plan==='pet' && cp==='pet')) ? '' : 'none';
+  });
+}
+
+// ─── OBJECTIONS ───
+function toggleObj(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+// ─── SIMULATOR DATA ───
+const scenarios = [
+  // 0: No insurance
+  {
+    titleEs: 'Escenario 1 — Sin Seguro', titleEn: 'Scenario 1 — No Insurance',
+    steps: [
+      {
+        msgEs: 'Hola, vi su anuncio sobre PODERsalud. No tengo seguro médico y tengo esposa y dos hijos. A veces cuando nos enfermamos no sabemos a dónde ir.',
+        msgEn: 'Hi, I saw your ad about PODERsalud. I don\'t have health insurance and I have a wife and two kids. Sometimes when we get sick we don\'t know where to go.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¿Cómo respondes?', questionEn: 'How do you respond?',
+        opts: [
+          { textEs: 'PODERsalud es una membresía de $25/mes. ¿Le interesa?', textEn: 'PODERsalud is a $25/mo membership. Are you interested?', quality: 'poor', feedEs: '❌ Demasiado directo. No validaste su situación ni escuchaste más. El cliente puede sentir que solo quieres vender.', feedEn: '❌ Too direct. You didn\'t validate their situation or listen more. The client may feel you only want to sell.' },
+          { textEs: 'Entiendo, eso es muy estresante. Cuénteme, ¿cuándo alguien se enferma en su familia, qué hacen normalmente?', textEn: 'I understand, that\'s very stressful. Tell me, when someone in your family gets sick, what do you normally do?', quality: 'great', feedEs: '✅ Excelente. Validaste con empatía y pediste más información para identificar la necesidad exacta. Así se construye confianza.', feedEn: '✅ Excellent. You validated with empathy and asked for more information to identify the exact need. This is how you build trust.' },
+          { textEs: 'Tenemos 10 beneficios: telemedicina, dental, visión, medicamentos, laboratorios, audición...', textEn: 'We have 10 benefits: telemedicine, dental, vision, medications, labs, hearing...', quality: 'ok', feedEs: '⚠️ Demasiada información de golpe. Primero escucha más para saber cuál beneficio conecta mejor con esta familia.', feedEn: '⚠️ Too much information at once. First listen more to know which benefit connects best with this family.' }
+        ]
+      },
+      {
+        msgEs: 'Normalmente esperamos a que pase, o vamos a urgencias si es muy grave. Una vez pagamos $350 en urgencias por fiebre de mi hijo.',
+        msgEn: 'We usually wait it out, or go to the ER if it\'s serious. Once we paid $350 in the ER for my son\'s fever.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¿Cómo conectas el beneficio con lo que acaba de decir?', questionEn: 'How do you connect the benefit with what they just said?',
+        opts: [
+          { textEs: 'Wow, $350 por fiebre es mucho. Con PODERsalud, Teladoc le permite hablar con un médico 24/7 desde casa, sin costo por consulta. Exactamente para situaciones como la de su hijo.', textEn: 'Wow, $350 for a fever is a lot. With PODERsalud, Teladoc lets you speak with a doctor 24/7 from home, at no cost per visit. Exactly for situations like your son\'s.', quality: 'great', feedEs: '✅ Perfecto. Validaste ("$350 es mucho"), presentaste Teladoc y lo conectaste directamente con su experiencia real. Así se vende con empatía.', feedEn: '✅ Perfect. You validated ("$350 is a lot"), presented Teladoc and connected it directly to their real experience. That\'s how you sell with empathy.' },
+          { textEs: 'Sí, urgencias es muy caro. Tenemos descuentos en dentista también y en medicamentos y visión.', textEn: 'Yes, the ER is very expensive. We also have discounts on dental and medications and vision.', quality: 'ok', feedEs: '⚠️ Mencionaste urgencias bien pero luego te fuiste a otros beneficios. Quédate enfocado en lo que él acaba de vivir: el gasto en urgencias.', feedEn: '⚠️ You mentioned the ER well but then moved to other benefits. Stay focused on what they just experienced: the ER expense.' },
+          { textEs: 'Bueno, para eso está el seguro médico. Nosotros complementamos ese tipo de gastos.', textEn: 'Well, that\'s what health insurance is for. We complement that type of expense.', quality: 'poor', feedEs: '❌ No conectaste bien. Dijiste "para eso está el seguro" pero él no tiene seguro. Escucha antes de responder.', feedEn: '❌ You didn\'t connect well. You said "that\'s what insurance is for" but they don\'t have insurance. Listen before responding.' }
+        ]
+      },
+      {
+        msgEs: '¿Y los $25 cubren a toda mi familia?',
+        msgEn: 'And does the $25 cover my whole family?',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Están mostrando interés. ¿Cómo respondes?', questionEn: 'They\'re showing interest. How do you respond?',
+        opts: [
+          { textEs: 'Sí, la membresía cubre al titular, su pareja e hijos menores de 26 años. Toda su familia por $25 al mes, sin contrato.', textEn: 'Yes, the membership covers the member, their partner and children under 26. Your whole family for $25 a month, no contract.', quality: 'great', feedEs: '✅ Respuesta clara, completa y con el detalle del no-contrato que reduce el riesgo percibido. Bien hecho.', feedEn: '✅ Clear, complete answer with the no-contract detail that reduces perceived risk. Well done.' },
+          { textEs: 'Sí cubre a todos. Ahora, ¿tiene tarjeta para el pago?', textEn: 'Yes, it covers everyone. Now, do you have a card for payment?', quality: 'ok', feedEs: '⚠️ Correcto pero muy apresurado al pago. Dale un momento para que asimile el valor antes de ir al cierre.', feedEn: '⚠️ Correct but rushing to payment. Give them a moment to absorb the value before moving to close.' },
+          { textEs: 'Cubre a su familia inmediata pero depende de cuántos sean.', textEn: 'It covers your immediate family but it depends on how many there are.', quality: 'poor', feedEs: '❌ Respuesta ambigua que genera dudas. La respuesta correcta es clara: titular, pareja e hijos menores de 26.', feedEn: '❌ Ambiguous answer that creates doubt. The correct answer is clear: member, partner and children under 26.' }
+        ]
+      },
+      {
+        msgEs: 'Suena bien. ¿Cómo me registro?',
+        msgEn: 'Sounds good. How do I sign up?',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¡Momento de cierre! ¿Cómo lo guías?', questionEn: 'Closing time! How do you guide them?',
+        opts: [
+          { textEs: 'Perfecto. Le ayudo ahora mismo. Solo necesito su nombre completo y un método de pago, puede ser tarjeta de débito, crédito o prepagada. El proceso toma menos de 2 minutos.', textEn: 'Perfect. I\'ll help you right now. I just need your full name and a payment method, it can be a debit, credit or prepaid card. The process takes less than 2 minutes.', quality: 'great', feedEs: '✅ Excelente cierre. Transmitiste seguridad, mencionaste la tarjeta prepagada como opción y dijiste que es rápido. Así se hace.', feedEn: '✅ Excellent close. You conveyed confidence, mentioned the prepaid card as an option and said it\'s fast. That\'s how it\'s done.' },
+          { textEs: 'Puede registrarse en nuestro sitio web www.saberespoder.com/premium.', textEn: 'You can sign up at our website www.saberespoder.com/premium.', quality: 'ok', feedEs: '⚠️ No es un mal cierre, pero es más débil. Si puedes guiarle tú mismo, es mejor. Acompáñale en el proceso.', feedEn: '⚠️ Not a bad close, but it\'s weaker. If you can guide them yourself, that\'s better. Accompany them through the process.' },
+          { textEs: 'Bueno, déjeme buscar la información y le llamo mañana.', textEn: 'Well, let me look up the information and I\'ll call you tomorrow.', quality: 'poor', feedEs: '❌ Perdiste el momento. El cliente estaba listo para registrarse. Nunca postergues cuando el cliente pregunta cómo registrarse.', feedEn: '❌ You lost the moment. The client was ready to sign up. Never delay when the client asks how to sign up.' }
+        ]
+      }
+    ]
+  },
+  // 1: Ya tengo seguro del trabajo
+  {
+    titleEs: 'Escenario 2 — Ya Tengo Seguro del Trabajo', titleEn: 'Scenario 2 — I Have Employer Insurance',
+    steps: [
+      {
+        msgEs: 'Mire, yo ya tengo seguro médico a través de mi trabajo. No creo que necesite esto.',
+        msgEn: 'Look, I already have health insurance through my work. I don\'t think I need this.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¿Cómo manejas esta objeción?', questionEn: 'How do you handle this objection?',
+        opts: [
+          { textEs: '¡Qué bueno que tiene seguro del trabajo! Eso es muy valioso. ¿Me puede decir, ese seguro le incluye el dentista y los medicamentos?', textEn: 'That\'s great that you have employer insurance! That\'s very valuable. Can you tell me, does that insurance include dental and medications?', quality: 'great', feedEs: '✅ Perfecto. Validaste sin contradecir y de inmediato buscaste el hueco (dental y medicamentos). Esa es la estrategia correcta.', feedEn: '✅ Perfect. You validated without contradicting and immediately looked for the gap (dental and medications). That\'s the right strategy.' },
+          { textEs: 'Ah sí pero PODERsalud es diferente, no es un seguro, es una membresía de salud.', textEn: 'Oh yes but PODERsalud is different, it\'s not insurance, it\'s a health membership.', quality: 'ok', feedEs: '⚠️ La distinción es válida pero suena defensivo. Mejor valida primero y luego explora qué le falta a su seguro actual.', feedEn: '⚠️ The distinction is valid but sounds defensive. Better to validate first and then explore what their current insurance lacks.' },
+          { textEs: 'Muchos de nuestros clientes tienen seguro también pero igual se inscriben porque les ayuda.', textEn: 'Many of our clients also have insurance but still sign up because it helps them.', quality: 'ok', feedEs: '⚠️ Es una apertura, pero necesitas ser más específico. ¿En qué les ayuda? Pregunta qué le falta a su seguro actual.', feedEn: '⚠️ It\'s an opening, but you need to be more specific. How does it help them? Ask what their current insurance lacks.' }
+        ]
+      },
+      {
+        msgEs: 'El seguro del trabajo sí me cubre visitas al médico pero el dentista no está incluido y los medicamentos tienen copago.',
+        msgEn: 'My work insurance does cover doctor visits but dental is not included and medications have a copay.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Encontraste los huecos. ¿Cómo presentas el valor?', questionEn: 'You found the gaps. How do you present the value?',
+        opts: [
+          { textEs: 'Ahí está exactamente donde le podemos ayudar. PODERsalud complementa su seguro: le da acceso a más de 260,000 dentistas con descuentos del 15% al 50%, y en medicamentos puede ahorrar entre el 10% y el 85% en farmacias como Walgreens o CVS.', textEn: 'That\'s exactly where we can help. PODERsalud complements your insurance: it gives you access to over 260,000 dentists with 15%–50% discounts, and on medications you can save 10%–85% at pharmacies like Walgreens or CVS.', quality: 'great', feedEs: '✅ Impecable. Conectaste directamente los huecos que él mencionó (dental y medicamentos) con los beneficios exactos. Eso es vender con propósito.', feedEn: '✅ Impeccable. You directly connected the gaps he mentioned (dental and medications) with the exact benefits. That\'s purpose-driven selling.' },
+          { textEs: 'Tiene los beneficios de dental y medicamentos entre otros 10 más como visión, laboratorios, resonancias...', textEn: 'It has dental and medication benefits among 10 others like vision, labs, MRIs...', quality: 'ok', feedEs: '⚠️ Mencionaste los beneficios correctos pero te fuiste a listar más. Quédate en dental y medicamentos que es lo que él necesita ahora.', feedEn: '⚠️ You mentioned the right benefits but went on to list more. Stay on dental and medications which is what he needs right now.' },
+          { textEs: 'Sí, PODERsalud es muy completo. Por $25 al mes tiene muchas cosas.', textEn: 'Yes, PODERsalud is very complete. For $25 a month you get a lot of things.', quality: 'poor', feedEs: '❌ Demasiado vago. Él te dijo exactamente qué le falta. Conéctate con eso: dental y copago de medicamentos.', feedEn: '❌ Too vague. He told you exactly what he\'s missing. Connect to that: dental and medication copay.' }
+        ]
+      },
+      {
+        msgEs: '¿Y cuánto es la membresía?',
+        msgEn: 'And how much is the membership?',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Preguntó el precio. ¿Cómo lo presentas?', questionEn: 'They asked the price. How do you present it?',
+        opts: [
+          { textEs: 'Son $25 al mes, sin contrato. Y considerando que una limpieza dental básica puede costar entre $100 y $150, con los descuentos de la membresía puede recuperar eso y más en la primera visita al dentista.', textEn: 'It\'s $25 a month, no contract. And considering a basic dental cleaning can cost between $100 and $150, with the membership discounts you can recover that and more on your first dentist visit.', quality: 'great', feedEs: '✅ Diste el precio con contexto y lo justificaste con un cálculo real. Además mencionaste el no-contrato que reduce el riesgo percibido.', feedEn: '✅ You gave the price with context and justified it with a real calculation. You also mentioned no-contract which reduces perceived risk.' },
+          { textEs: '$25 al mes el plan completo y $15 el plan dental.', textEn: '$25 a month for the full plan and $15 for the dental plan.', quality: 'ok', feedEs: '⚠️ Diste opciones, que está bien, pero sin contexto de valor. Siempre conecta el precio con lo que van a ahorrar o recibir.', feedEn: '⚠️ You gave options, which is good, but without value context. Always connect the price to what they\'ll save or receive.' },
+          { textEs: 'Son $25 al mes.', textEn: 'It\'s $25 a month.', quality: 'poor', feedEs: '❌ Muy seco. Sin contexto el precio puede parecer caro. Siempre justifica el precio con el valor que reciben.', feedEn: '❌ Very bare. Without context the price can seem expensive. Always justify the price with the value they receive.' }
+        ]
+      }
+    ]
+  },
+  // 2: No tengo tarjeta
+  {
+    titleEs: 'Escenario 3 — No Tengo Tarjeta', titleEn: 'Scenario 3 — No Card',
+    steps: [
+      {
+        msgEs: 'Me interesa la membresía pero no tengo tarjeta de crédito ni débito.',
+        msgEn: 'I\'m interested in the membership but I don\'t have a credit or debit card.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¿Cómo manejas esto?', questionEn: 'How do you handle this?',
+        opts: [
+          { textEs: 'No se preocupe, eso tiene solución fácil. ¿Sabía que puede usar una tarjeta prepagada? Son las que venden en Walmart o Walgreens, se recargan con efectivo y funcionan igual para este pago.', textEn: 'Don\'t worry, that has an easy solution. Did you know you can use a prepaid card? They sell them at Walmart or Walgreens, you load them with cash and they work the same for this payment.', quality: 'great', feedEs: '✅ Excelente. Normalizaste la situación, diste la solución y fuiste específico con tiendas. Eso da confianza.', feedEn: '✅ Excellent. You normalized the situation, gave the solution and were specific with stores. That builds confidence.' },
+          { textEs: 'Ah pues necesitaría una tarjeta para poder inscribirle. ¿Tiene alguien de confianza que tenga tarjeta?', textEn: 'Oh well you would need a card to sign up. Do you have a trusted person who has a card?', quality: 'ok', feedEs: '⚠️ La sugerencia de usar tarjeta de otra persona puede ser incómoda. La mejor solución es la tarjeta prepagada, que es accesible y autónoma.', feedEn: '⚠️ Suggesting someone else\'s card can be uncomfortable. The best solution is the prepaid card, which is accessible and autonomous.' },
+          { textEs: 'Lo sentimos, necesitamos tarjeta para el proceso de inscripción.', textEn: 'I\'m sorry, we need a card for the enrollment process.', quality: 'poor', feedEs: '❌ Cerraste la venta sin dar solución. La tarjeta prepagada existe precisamente para esta situación. Nunca te rindas sin ofrecer la alternativa.', feedEn: '❌ You closed off the sale without offering a solution. The prepaid card exists precisely for this situation. Never give up without offering the alternative.' }
+        ]
+      },
+      {
+        msgEs: '¿Y eso de la tarjeta prepagada cómo funciona? ¿Dónde la consigo?',
+        msgEn: 'And how does the prepaid card work? Where do I get one?',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Está interesado. Da instrucciones claras.', questionEn: 'They\'re interested. Give clear instructions.',
+        opts: [
+          { textEs: 'Es muy sencillo. Va a cualquier Walmart, Walgreens, CVS o incluso 7-Eleven y busca tarjetas Visa o Mastercard de prepago, como Green Dot o Netspend. La recarga con el monto que necesita, en este caso $25 para el primer mes, y listo. Con esa tarjeta nos hace el pago y ya queda inscrito.', textEn: 'It\'s very simple. Go to any Walmart, Walgreens, CVS or even 7-Eleven and look for prepaid Visa or Mastercard cards, like Green Dot or Netspend. Load it with the amount you need, in this case $25 for the first month, and that\'s it. With that card you make the payment and you\'re enrolled.', quality: 'great', feedEs: '✅ Instrucciones claras, marcas específicas, monto exacto. Le quitaste toda la incertidumbre. Así se cierra con alguien sin tarjeta.', feedEn: '✅ Clear instructions, specific brands, exact amount. You removed all uncertainty. That\'s how you close with someone without a card.' },
+          { textEs: 'La consigue en supermercados y tiendas. La carga con efectivo y ya.', textEn: 'You can get it at supermarkets and stores. You load it with cash and that\'s it.', quality: 'ok', feedEs: '⚠️ Correcto pero muy general. Sé específico: Walmart, Walgreens, Green Dot, $25 para el primer mes. Los detalles reducen el esfuerzo percibido.', feedEn: '⚠️ Correct but very general. Be specific: Walmart, Walgreens, Green Dot, $25 for first month. Details reduce perceived effort.' },
+          { textEs: 'Busque información sobre tarjetas prepagadas en internet.', textEn: 'Look up information about prepaid cards online.', quality: 'poor', feedEs: '❌ Muy pasivo. Estás perdiendo la venta. Dales instrucciones concretas tú mismo, no les mandes a buscar solos.', feedEn: '❌ Very passive. You\'re losing the sale. Give them concrete instructions yourself, don\'t send them to search on their own.' }
+        ]
+      },
+      {
+        msgEs: 'Está bien, creo que puedo conseguir una este fin de semana.',
+        msgEn: 'Okay, I think I can get one this weekend.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Perfecto. ¿Cómo aseguras el seguimiento?', questionEn: 'Perfect. How do you secure the follow-up?',
+        opts: [
+          { textEs: 'Perfecto. ¿Le parece si le llamo el lunes? Así cuando ya tenga la tarjeta, le ayudo con el registro en ese momento. El proceso toma menos de 2 minutos.', textEn: 'Perfect. Would it be okay if I call you Monday? That way when you have the card, I can help you with the registration right then. The process takes less than 2 minutes.', quality: 'great', feedEs: '✅ Fijaste un día específico, dijiste que le vas a ayudar tú mismo y mencionaste que es rápido. Eso da seguridad y compromiso mutuo.', feedEn: '✅ You set a specific day, said you\'ll help them yourself and mentioned it\'s quick. That gives security and mutual commitment.' },
+          { textEs: 'Qué bien. Cuando tenga la tarjeta llámenos al mismo número.', textEn: 'Great. When you have the card, call us at the same number.', quality: 'ok', feedEs: '⚠️ No es malo, pero pones el esfuerzo en él. Es mejor que tú hagas el seguimiento con día y hora concretos.', feedEn: '⚠️ Not bad, but you\'re putting the effort on them. Better for you to do the follow-up with a specific day and time.' },
+          { textEs: 'Bien, entonces cuando quiera llámenos.', textEn: 'Good, so whenever you want just call us.', quality: 'poor', feedEs: '❌ Muy pasivo. "Cuando quiera" muchas veces significa nunca. Agenda el seguimiento tú.', feedEn: '❌ Too passive. "Whenever you want" often means never. Schedule the follow-up yourself.' }
+        ]
+      }
+    ]
+  },
+  // 3: Abandoned cart
+  {
+    titleEs: 'Escenario 4 — Carrito Abandonado', titleEn: 'Scenario 4 — Abandoned Cart',
+    steps: [
+      {
+        msgEs: '(Tú llamas) — El cliente estuvo a punto de registrarse pero no completó el pago.',
+        msgEn: '(You call) — The client was close to registering but didn\'t complete payment.',
+        speakerEs: 'Contexto', speakerEn: 'Context',
+        questionEs: '¿Cómo abres esta llamada?', questionEn: 'How do you open this call?',
+        opts: [
+          { textEs: 'Hola [Nombre], le saluda [Nombre] de SABEResPODER. Vimos que estuvo muy cerca de completar su registro en PODERsalud y quería comunicarme para ver si surgió alguna duda que pueda resolver.', textEn: 'Hi [Name], this is [Agent] from SABEResPODER. We saw you were very close to completing your registration for PODERsalud and I wanted to reach out to see if any questions came up that I can answer.', quality: 'great', feedEs: '✅ Apertura perfecta. Contexto claro, tono de ayuda (no de venta), y pregunta abierta para descubrir el bloqueo.', feedEn: '✅ Perfect opening. Clear context, helpful tone (not salesy), and open question to discover the block.' },
+          { textEs: 'Hola, vimos que intentó registrarse pero no pagó. ¿Qué pasó?', textEn: 'Hi, we saw you tried to sign up but didn\'t pay. What happened?', quality: 'poor', feedEs: '❌ Suena acusatorio y presionante. El cliente puede sentirse vigilado. Usa un tono de ayuda, no de interrogatorio.', feedEn: '❌ Sounds accusatory and pressuring. The client may feel watched. Use a helpful tone, not an interrogating one.' },
+          { textEs: 'Hola [Nombre], le llamo de PODERsalud. ¿Sigue interesado en la membresía?', textEn: 'Hi [Name], I\'m calling from PODERsalud. Are you still interested in the membership?', quality: 'ok', feedEs: '⚠️ Es directo pero arriesgado. Un "no" cierra la conversación. Mejor abrir con empatía y descubrir qué lo detuvo.', feedEn: '⚠️ It\'s direct but risky. A "no" closes the conversation. Better to open with empathy and discover what stopped them.' }
+        ]
+      },
+      {
+        msgEs: 'Sí, me interesaba pero me quedé pensando si $25 al mes era mucho para mi presupuesto.',
+        msgEn: 'Yes, I was interested but I was thinking about whether $25 a month was a lot for my budget.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'El bloqueo era el precio. ¿Cómo respondes?', questionEn: 'The block was the price. How do you respond?',
+        opts: [
+          { textEs: 'Entiendo, ese es un punto muy válido. Mire, si usa Teladoc una sola vez al mes porque alguien en casa se enferma, ya se ahorró entre $100 y $200. Y si toma medicamentos regularmente, puede recuperar esos $25 solo en el ahorro de medicina. ¿Toma algún medicamento mensual?', textEn: 'I understand, that\'s a very valid point. Look, if you use Teladoc just once a month because someone at home gets sick, you\'ve already saved between $100 and $200. And if you take medications regularly, you can recover that $25 just from medication savings. Do you take any monthly medications?', quality: 'great', feedEs: '✅ Validaste, demostraste el ROI con números reales y preguntaste algo que puede revelar más valor. Excelente manejo.', feedEn: '✅ You validated, demonstrated ROI with real numbers and asked something that can reveal more value. Excellent handling.' },
+          { textEs: 'También tenemos el plan Dental+ por $15 si le parece más accesible.', textEn: 'We also have the Dental+ plan for $15 if that feels more accessible.', quality: 'ok', feedEs: '⚠️ Ofrecer el plan menor es una buena táctica, pero primero justifica el valor del plan de $25 antes de bajar. Podría no necesitar el downgrade.', feedEn: '⚠️ Offering the lower plan is a good tactic, but first justify the $25 plan value before going lower. They might not need the downgrade.' },
+          { textEs: 'Sí, $25 puede parecer mucho pero en realidad no lo es.', textEn: 'Yes, $25 can seem like a lot but it\'s really not.', quality: 'poor', feedEs: '❌ Contradecir al cliente ("no lo es") puede hacerle sentir que no le entiendes. Valida primero, luego demuestra el valor con ejemplos.', feedEn: '❌ Contradicting the client ("it\'s really not") can make them feel misunderstood. Validate first, then demonstrate value with examples.' }
+        ]
+      }
+    ]
+  },
+  // 4: No quiero médico por teléfono
+  {
+    titleEs: 'Escenario 5 — No Quiero Médico por Teléfono', titleEn: 'Scenario 5 — I Want In-Person Doctor',
+    steps: [
+      {
+        msgEs: 'Eso de hablar con un doctor por teléfono no me convence. Yo quiero ver a un médico en persona, no a alguien en pantalla.',
+        msgEn: 'That thing about talking to a doctor on the phone doesn\'t convince me. I want to see a doctor in person, not someone on a screen.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¿Cómo manejas esta objeción sin perder al cliente?', questionEn: 'How do you handle this objection without losing the client?',
+        opts: [
+          { textEs: 'Tiene toda la razón, y hay situaciones donde el médico en persona es lo correcto. Teladoc es ideal para cosas puntuales como gripa, fiebre, infecciones, para evitar urgencias costosas. Pero si Teladoc no es lo más útil para usted, los descuentos en dentista, medicamentos y laboratorios no tienen nada que ver con telemedicina. ¿Qué tan seguido va al dentista?', textEn: 'You\'re absolutely right, and there are situations where an in-person doctor is the right call. Teladoc is ideal for specific things like colds, fever, infections, to avoid costly ER visits. But if Teladoc isn\'t the most useful for you, the dental, medication and lab discounts have nothing to do with telemedicine. How often do you go to the dentist?', quality: 'great', feedEs: '✅ Validaste su posición, explicaste cuándo sí sirve la telemedicina y pivoteaste a otros beneficios. Además hiciste una pregunta para seguir explorando. Perfecto.', feedEn: '✅ You validated their position, explained when telemedicine does help and pivoted to other benefits. You also asked a question to keep exploring. Perfect.' },
+          { textEs: 'Muchos de nuestros clientes pensaban lo mismo y ahora lo usan mucho. Es muy conveniente.', textEn: 'Many of our clients thought the same and now use it a lot. It\'s very convenient.', quality: 'ok', feedEs: '⚠️ La prueba social es útil pero no abordas su objeción directamente. Valida primero su preferencia, luego introduce la perspectiva de otros.', feedEn: '⚠️ Social proof is useful but you don\'t address their objection directly. Validate their preference first, then introduce the perspective of others.' },
+          { textEs: 'Los médicos de Teladoc son médicos reales con licencia, no es diferente a ir al consultorio.', textEn: 'Teladoc doctors are real licensed doctors, it\'s not different from going to the office.', quality: 'poor', feedEs: '❌ Contradecir la preferencia del cliente lo pondrá a la defensiva. No le estás escuchando. Valida su preferencia y luego redirige.', feedEn: '❌ Contradicting the client\'s preference will put them on the defensive. You\'re not listening. Validate their preference and then redirect.' }
+        ]
+      },
+      {
+        msgEs: 'No, al dentista no voy desde hace dos años porque está muy caro.',
+        msgEn: 'No, I haven\'t gone to the dentist in two years because it\'s very expensive.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¡Encontraste la necesidad! ¿Cómo conectas?', questionEn: 'You found the need! How do you connect?',
+        opts: [
+          { textEs: 'Dos años es bastante tiempo, y entiendo que el costo es una barrera real. Con la membresía, tiene acceso a más de 260,000 dentistas en la red Aetna con descuentos del 15% al 50%. Una limpieza que normalmente cuesta $100 o más, con su membresía puede costar mucho menos. ¿Le interesaría poder ir al dentista sin que el precio sea el obstáculo?', textEn: 'Two years is a long time, and I understand that cost is a real barrier. With the membership, you have access to over 260,000 dentists in the Aetna network with 15%–50% discounts. A cleaning that normally costs $100 or more, with your membership can cost much less. Would you be interested in being able to go to the dentist without price being the obstacle?', quality: 'great', feedEs: '✅ Validaste, presentaste el beneficio dental con datos concretos y terminaste con una pregunta de cierre empática. Así se hace.', feedEn: '✅ You validated, presented the dental benefit with concrete data and ended with an empathetic closing question. That\'s how it\'s done.' },
+          { textEs: 'Sí el dentista está muy caro. Por eso la membresía dental cuesta $15 al mes.', textEn: 'Yes dental is very expensive. That\'s why the dental membership costs $15 a month.', quality: 'ok', feedEs: '⚠️ Mencionaste el beneficio y el precio, que está bien, pero sin conectar el valor. ¿Cuánto ahorrará en la primera limpieza? Haz el cálculo para él.', feedEn: '⚠️ You mentioned the benefit and price, which is good, but without connecting the value. How much will they save on the first cleaning? Do the math for them.' },
+          { textEs: 'Sí con nuestra membresía tiene descuento en dental también.', textEn: 'Yes with our membership you also get a dental discount.', quality: 'poor', feedEs: '❌ Muy genérico. "Descuento en dental" no dice nada. Sé específico: red Aetna, +260,000 dentistas, 15%–50%, y haz el cálculo de ahorro.', feedEn: '❌ Very generic. "Dental discount" doesn\'t say anything. Be specific: Aetna network, 260,000+ dentists, 15%–50%, and do the savings calculation.' }
+        ]
+      }
+    ]
+  },
+  // 5: No tengo dinero
+  {
+    titleEs: 'Escenario 6 — No Tengo Dinero', titleEn: 'Scenario 6 — I Don\'t Have Money',
+    steps: [
+      {
+        msgEs: 'Suena bien todo pero la verdad no tengo dinero ahorita. Estamos muy apretados.',
+        msgEn: 'It all sounds good but honestly I don\'t have money right now. We\'re very tight.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: '¿Cómo respondes con empatía sin rendirte?', questionEn: 'How do you respond with empathy without giving up?',
+        opts: [
+          { textEs: 'Lo entiendo perfectamente, cada dólar cuenta. No quiero que sienta que le meto un gasto más. Pero déjeme preguntarle algo: ¿cuánto paga actualmente en medicamentos o en visitas al doctor? Porque muchas veces la membresía termina ahorrando más de lo que cuesta.', textEn: 'I understand perfectly, every dollar counts. I don\'t want you to feel like I\'m adding another expense. But let me ask you something: how much do you currently pay for medications or doctor visits? Because many times the membership ends up saving more than it costs.', quality: 'great', feedEs: '✅ Empatizaste genuinamente, aclaraste tu intención y redirigiste con una pregunta que puede cambiar la percepción del costo. Excelente.', feedEn: '✅ You empathized genuinely, clarified your intention and redirected with a question that can change cost perception. Excellent.' },
+          { textEs: 'Entiendo. Pero son solo $25, menos que una comida de restaurante.', textEn: 'I understand. But it\'s only $25, less than a restaurant meal.', quality: 'poor', feedEs: '❌ Las comparaciones de precio pueden parecer condescendientes cuando alguien dice que está "muy apretado". Nunca minimices su situación económica.', feedEn: '❌ Price comparisons can seem condescending when someone says they\'re "very tight." Never minimize their financial situation.' },
+          { textEs: 'También tenemos el plan de $15 al mes que incluye dental y medicamentos si le resulta más accesible.', textEn: 'We also have the $15 a month plan that includes dental and medications if that\'s more accessible.', quality: 'ok', feedEs: '⚠️ Ofrecer el plan menor no está mal, pero hazlo después de explorar si realmente no hay posibilidad. Primero demuestra el valor, luego ajusta.', feedEn: '⚠️ Offering the lower plan isn\'t bad, but do it after exploring whether there really is no possibility. First demonstrate value, then adjust.' }
+        ]
+      },
+      {
+        msgEs: 'Pues en medicamentos sí gasto bastante, mi esposa tiene presión alta y yo tomo pastillas para el colesterol.',
+        msgEn: 'Well I do spend quite a bit on medications, my wife has high blood pressure and I take pills for cholesterol.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Hay una necesidad real. ¿Cómo conectas el ahorro?', questionEn: 'There\'s a real need. How do you connect the savings?',
+        opts: [
+          { textEs: 'Eso es exactamente lo que PODERsalud puede ayudarle a resolver. Con los descuentos en medicamentos, puede ahorrar entre el 10% y el 85% en farmacias como Walgreens o CVS en esas medicinas. Si entre los dos están gastando, digamos, $80 al mes en medicamentos, el ahorro con la membresía puede superar fácilmente los $25 que cuesta. ¿Me podría decir aproximadamente cuánto gastan al mes en las medicinas?', textEn: 'That\'s exactly what PODERsalud can help you resolve. With the medication discounts, you can save between 10% and 85% at pharmacies like Walgreens or CVS on those medications. If between the two of you you\'re spending, say, $80 a month on medications, the savings with the membership can easily exceed the $25 it costs. Could you tell me approximately how much you spend per month on medications?', quality: 'great', feedEs: '✅ Conectaste perfectamente, usaste un ejemplo de ahorro concreto y pediste información para personalizar más. Eso es venta consultiva de alto nivel.', feedEn: '✅ You connected perfectly, used a concrete savings example and asked for information to personalize further. That\'s high-level consultative selling.' },
+          { textEs: 'Con la membresía puede ahorrar en medicamentos. Hay descuentos importantes.', textEn: 'With the membership you can save on medications. There are significant discounts.', quality: 'poor', feedEs: '❌ Muy vago. Él te dio los medicamentos específicos (presión alta, colesterol). Conecta con eso y da números concretos de ahorro.', feedEn: '❌ Very vague. He gave you the specific medications (blood pressure, cholesterol). Connect to those and give concrete savings numbers.' },
+          { textEs: 'Ah sí con diabetes, presión y colesterol los descuentos en medicinas son excelentes.', textEn: 'Oh yes with diabetes, blood pressure and cholesterol the medication discounts are excellent.', quality: 'ok', feedEs: '⚠️ Mencionaste diabetes que él no dijo. Escucha con precisión. Sí conectaste con colesterol y presión que sí mencionó, pero sé más específico en el ahorro.', feedEn: '⚠️ You mentioned diabetes which they didn\'t say. Listen carefully. You did connect with cholesterol and blood pressure they mentioned, but be more specific on the savings.' }
+        ]
+      },
+      {
+        msgEs: 'Pues entre los dos gastamos como $60 al mes en pastillas.',
+        msgEn: 'Well between the two of us we spend about $60 a month on pills.',
+        speakerEs: 'Cliente', speakerEn: 'Client',
+        questionEs: 'Tienes los números. Cierra con el ROI claro.', questionEn: 'You have the numbers. Close with a clear ROI.',
+        opts: [
+          { textEs: 'Perfecto. Si con la membresía ahorra aunque sea un 50% en esas medicinas, eso son $30 de ahorro al mes. La membresía cuesta $25. Es decir, en el primer mes ya salió ganando $5, y si el ahorro es mayor, más todavía. ¿Le parece que vale la pena intentarlo sin contrato?', textEn: 'Perfect. If with the membership you save even 50% on those medications, that\'s $30 saved per month. The membership costs $25. That means in the first month you\'re already $5 ahead, and if the savings are greater, even more so. Does it seem worth trying, with no contract?', quality: 'great', feedEs: '✅ Cálculo claro, honesto y conservador. Le mostraste que en el escenario más modesto ya sale ganando. Y cerraste con el no-contrato para reducir el riesgo. Perfecto.', feedEn: '✅ Clear, honest and conservative calculation. You showed them that in the most modest scenario they still come out ahead. And you closed with no-contract to reduce risk. Perfect.' },
+          { textEx: 'Bueno con $60 en medicinas sí le conviene la membresía.', textEn: 'Well with $60 in medications the membership makes sense.', quality: 'ok', feedEs: '⚠️ El razonamiento es correcto pero sin el cálculo detallado no es tan convincente. Haz la matemática explícita para que él la vea.', feedEn: '⚠️ The reasoning is correct but without the detailed calculation it\'s not as convincing. Make the math explicit so they can see it.' },
+          { textEs: 'Sí, $60 es mucho. Con la membresía va a ahorrar mucho.', textEn: 'Yes, $60 is a lot. With the membership you\'ll save a lot.', quality: 'poor', feedEs: '❌ "Mucho" no es suficiente. Demuestra con números: si ahorra 50% de $60 son $30, la membresía cuesta $25, sale ganando $5. Los números cierran ventas.', feedEn: '❌ "A lot" isn\'t enough. Show with numbers: if they save 50% of $60 that\'s $30, the membership costs $25, they come out $5 ahead. Numbers close sales.' }
+        ]
+      }
+    ]
+  }
+];
+
+// ─── SIMULATOR STATE ───
+let currentScenario = 0;
+let currentStep = 0;
+let scenarioData = null;
+
+function loadScenario(idx) {
+  currentScenario = idx;
+  currentStep = 0;
+  scenarioData = scenarios[idx];
+  document.querySelectorAll('.sim-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  renderStep();
+}
+
+function renderStep() {
+  const s = scenarioData;
+  const step = s.steps[currentStep];
+  const totalSteps = s.steps.length;
+  const title = lang==='es' ? s.titleEs : s.titleEn;
+
+  document.getElementById('sim-title').textContent = title;
+  document.getElementById('sim-step-badge').textContent = (lang==='es'?'Paso ':'Step ') + (currentStep+1) + (lang==='es'?' de ':' of ') + totalSteps;
+
+  const chat = document.getElementById('sim-chat');
+  chat.innerHTML = '';
+
+  // Build chat history up to current step
+  for (let i = 0; i <= currentStep; i++) {
+    const st = s.steps[i];
+    const msg = lang==='es' ? st.msgEs : st.msgEn;
+    const speaker = lang==='es' ? st.speakerEs : st.speakerEn;
+    const isContext = speaker === 'Contexto' || speaker === 'Context';
+    if (isContext) {
+      const div = document.createElement('div');
+      div.style.cssText = 'text-align:center;font-size:0.78rem;color:var(--ink-light);background:var(--border);border-radius:20px;padding:6px 14px;margin:4px auto;max-width:80%';
+      div.textContent = msg;
+      chat.appendChild(div);
+    } else {
+      const isAgent = speaker === 'Agente' || speaker === 'Agent';
+      const div = document.createElement('div');
+      div.className = 'msg ' + (isAgent ? 'ag' : 'cl');
+      div.innerHTML = `
+        <div class="mavatar">${isAgent ? '🎧' : '👤'}</div>
+        <div>
+          <div class="mlabel">${speaker}</div>
+          <div class="mbubble">${msg}</div>
+        </div>`;
+      chat.appendChild(div);
+    }
+  }
+  chat.scrollTop = chat.scrollHeight;
+
+  // Options
+  const optsGrid = document.getElementById('opts-grid');
+  optsGrid.innerHTML = '';
+  const q = lang==='es' ? step.questionEs : step.questionEn;
+  document.querySelector('.opts-label').textContent = q;
+
+  step.opts.forEach((opt, oi) => {
+    const txt = lang==='es' ? opt.textEs : opt.textEn;
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = txt;
+    btn.onclick = () => selectOption(oi);
+    optsGrid.appendChild(btn);
+  });
+
+  document.getElementById('fb-box').classList.remove('vis');
+  document.getElementById('sim-opts').style.display = 'block';
+}
+
+function selectOption(oi) {
+  const step = scenarioData.steps[currentStep];
+  const opt = step.opts[oi];
+  const feed = lang==='es' ? opt.feedEs : opt.feedEn;
+
+  // Show agent response in chat
+  const chat = document.getElementById('sim-chat');
+  const txt = lang==='es' ? opt.textEs : opt.textEn;
+  const speakerLabel = lang==='es' ? 'Tú (Agente)' : 'You (Agent)';
+  const div = document.createElement('div');
+  div.className = 'msg ag';
+  div.innerHTML = `<div class="mavatar">🎧</div><div><div class="mlabel">${speakerLabel}</div><div class="mbubble">${txt}</div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  // Feedback
+  const fbBox = document.getElementById('fb-box');
+  const fbContent = document.getElementById('fb-content');
+  fbContent.className = 'fb ' + opt.quality;
+  fbContent.textContent = feed;
+
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = currentStep >= scenarioData.steps.length - 1;
+  if (isLast) {
+    nextBtn.textContent = lang==='es' ? '✅ Completado' : '✅ Complete';
+    nextBtn.onclick = showComplete;
+  } else {
+    nextBtn.textContent = lang==='es' ? 'Siguiente →' : 'Next →';
+    nextBtn.onclick = nextStep;
+  }
+
+  fbBox.classList.add('vis');
+  document.getElementById('sim-opts').style.display = 'none';
+}
+
+function nextStep() {
+  currentStep++;
+  renderStep();
+}
+
+function showComplete() {
+  const chat = document.getElementById('sim-chat');
+  chat.innerHTML = `<div class="complete-msg">
+    <div style="font-size:2.5rem;margin-bottom:12px">🎉</div>
+    <h3>${lang==='es' ? '¡Escenario completado!' : 'Scenario complete!'}</h3>
+    <p>${lang==='es' ? 'Selecciona otro escenario para seguir practicando, o reinicia este para intentarlo de nuevo.' : 'Select another scenario to keep practicing, or restart this one to try again.'}</p>
+  </div>`;
+  document.getElementById('fb-box').classList.remove('vis');
+  document.getElementById('sim-opts').style.display = 'none';
+}
+
+function restartScenario() {
+  loadScenario(currentScenario);
+}
+
+// ─── INIT ───
+loadScenario(0);
+</script>
+</body>
+</html>
